@@ -111,8 +111,6 @@ export default function AdminSettings() {
   const [twoFactorSetup, setTwoFactorSetup] = useState<TwoFactorSetup | null>(null);
   const [recoveryCodes, setRecoveryCodes] = useState<string[]>([]);
   const [totpCode, setTotpCode] = useState('');
-  const [disableCode, setDisableCode] = useState('');
-  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [sudoChannel, setSudoChannel] = useState<VerificationChannel>('email');
   const [sudoCodeSent, setSudoCodeSent] = useState(false);
@@ -236,8 +234,7 @@ export default function AdminSettings() {
   }, 'Phone updated successfully');
 
   const savePassword = () => runAction('password', async () => {
-    await changeAccountPassword(currentPassword, newPassword);
-    setCurrentPassword('');
+    await changeAccountPassword(newPassword);
     setNewPassword('');
     await refreshSecurity();
   }, 'Password changed successfully');
@@ -269,22 +266,23 @@ export default function AdminSettings() {
   });
 
   const enable2FA = () => runAction('2fa-verify', async () => {
-    const response: RecoveryCodesResponse = await verifyTwoFactor(totpCode.trim());
-    setRecoveryCodes(response.codes ?? []);
+    await verifyTwoFactor(totpCode.trim());
+    setSecurity((current) => current ? { ...current, twoFactorEnabled: true } : current);
     setTotpCode('');
     setTwoFactorSetup(null);
+    const response: RecoveryCodesResponse = await regenerateRecoveryCodes();
+    setRecoveryCodes(response.recoveryCodes ?? []);
     await refreshSecurity();
   }, 'Two-step verification enabled');
 
   const turnOff2FA = () => runAction('2fa-disable', async () => {
-    await disableTwoFactor(disableCode.trim());
-    setDisableCode('');
+    await disableTwoFactor();
     await refreshSecurity();
   }, 'Two-step verification disabled');
 
   const showNewRecoveryCodes = () => runAction('recovery-codes', async () => {
     const response = await regenerateRecoveryCodes();
-    setRecoveryCodes(response.codes ?? []);
+    setRecoveryCodes(response.recoveryCodes ?? []);
   }, 'Recovery codes regenerated');
 
   const tabs: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
@@ -301,7 +299,7 @@ export default function AdminSettings() {
     <nav aria-label={t('Settings sections')} className="flex gap-1 overflow-x-auto rounded-xl border border-border bg-card p-1.5 shadow-sm">{tabs.map((item) => <button key={item.id} type="button" aria-current={tab === item.id ? 'page' : undefined} onClick={() => setTab(item.id)} className={`inline-flex min-h-10 shrink-0 items-center gap-2 rounded-lg px-4 text-sm font-medium transition ${tab === item.id ? 'bg-primary text-white shadow-sm' : 'text-muted-foreground hover:bg-secondary hover:text-secondary-foreground'}`}>{item.icon}{item.label}</button>)}</nav>
 
     {tab === 'account' && <div className="space-y-5">
-      <SettingsSection title={t('Profile information')} description={t('Update the name and contact details shown on your administrator account.')} icon={<UserRound className="h-4 w-4"/>} action={<Button variant="primary" size="sm" loading={busy === 'profile'} onClick={saveProfile}><Save className="h-4 w-4"/>{t('Save profile')}</Button>}>
+      <SettingsSection title={t('Profile information')} description={t('Update the name and contact details shown on your administrator account.')} icon={<UserRound className="h-4 w-4"/>} action={<Button variant="primary" size="sm" loading={busy === 'profile'} disabled={!sudoVerified} onClick={saveProfile}><Save className="h-4 w-4"/>{t('Save profile')}</Button>}>
         {profile ? <div className="grid gap-4 sm:grid-cols-2"><TextField label={t('First name')} value={profile.firstName} onChange={(value) => setProfile({ ...profile, firstName: value })} autoComplete="given-name"/><TextField label={t('Last name')} value={profile.lastName} onChange={(value) => setProfile({ ...profile, lastName: value })} autoComplete="family-name"/><div className="rounded-xl border border-border bg-secondary/40 p-3"><p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Mail className="h-3.5 w-3.5"/>{t('Current email')}</p><p className="mt-1.5 text-sm font-medium text-secondary-foreground">{profile.email}</p><p className="mt-1 text-[11px] text-muted-foreground">{profile.emailVerified ? t('Verified') : t('Not verified')}</p></div><div className="rounded-xl border border-border bg-secondary/40 p-3"><p className="flex items-center gap-2 text-xs font-semibold text-muted-foreground"><Phone className="h-3.5 w-3.5"/>{t('Phone number')}</p><p className="mt-1.5 text-sm font-medium text-secondary-foreground">{profile.phone || t('Not provided')}</p><p className="mt-1 text-[11px] text-muted-foreground">{profile.phoneVerified ? t('Verified') : t('Not verified')}</p></div></div> : <p className="text-sm text-muted-foreground">{t('Account profile unavailable.')}</p>}
       </SettingsSection>
 
@@ -319,14 +317,14 @@ export default function AdminSettings() {
 
     {tab === 'security' && <div className="space-y-5">
       <SettingsSection title={t('Two-step verification')} description={t('Add an authenticator app as a second layer of protection for your account.')} icon={<KeyRound className="h-4 w-4"/>} action={<span className={`rounded-full px-2.5 py-1 text-xs font-semibold ${security?.twoFactorEnabled ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300' : 'bg-secondary text-muted-foreground'}`}>{security?.twoFactorEnabled ? t('Enabled') : t('Not enabled')}</span>}>
-        {!security?.twoFactorEnabled && !twoFactorSetup && <div className="flex flex-wrap items-center justify-between gap-4"><p className="max-w-xl text-sm leading-6 text-muted-foreground">{t('Use a time-based one-time password (TOTP) app to generate sign-in codes.')}</p><Button variant="primary" size="sm" loading={busy === '2fa-setup'} onClick={() => void setup2FA()}><ShieldCheck className="h-4 w-4"/>{t('Set up two-step verification')}</Button></div>}
+        {!security?.twoFactorEnabled && !twoFactorSetup && <div className="flex flex-wrap items-center justify-between gap-4"><p className="max-w-xl text-sm leading-6 text-muted-foreground">{t('Use a time-based one-time password (TOTP) app to generate sign-in codes.')}</p><Button variant="primary" size="sm" loading={busy === '2fa-setup'} disabled={!sudoVerified} onClick={() => void setup2FA()}><ShieldCheck className="h-4 w-4"/>{t('Set up two-step verification')}</Button></div>}
         {twoFactorSetup && <div className="grid gap-5 md:grid-cols-[180px_1fr]">{twoFactorSetup.qrCodeUrl ? <img src={twoFactorSetup.qrCodeUrl} alt={t('Authenticator setup QR code')} className="mx-auto h-44 w-44 rounded-xl border border-border bg-white p-2"/> : <div className="flex h-44 items-center justify-center rounded-xl border border-dashed border-border bg-secondary/40 text-center text-xs text-muted-foreground">{t('Enter the setup key in your authenticator app.')}</div>}<div className="space-y-4"><div><p className="text-sm font-semibold text-secondary-foreground">{t('Scan this QR code')}</p><p className="mt-1 text-xs leading-5 text-muted-foreground">{t('Then enter the six-digit code generated by your authenticator app.')}</p><code className="mt-3 block break-all rounded-lg bg-secondary px-3 py-2 font-mono text-xs text-secondary-foreground">{twoFactorSetup.secret}</code></div><div className="flex items-end gap-2"><TextField label={t('Authenticator code')} value={totpCode} onChange={setTotpCode} autoComplete="one-time-code" placeholder="000000"/><Button size="sm" loading={busy === '2fa-verify'} disabled={!totpCode.trim()} onClick={() => void enable2FA()}>{t('Verify and enable')}</Button></div><Button variant="ghost" size="sm" onClick={() => setTwoFactorSetup(null)}>{t('Cancel setup')}</Button></div></div>}
-        {security?.twoFactorEnabled && <div className="flex flex-wrap items-end justify-between gap-4"><p className="max-w-xl text-sm leading-6 text-muted-foreground">{t('Two-step verification is active for this account. Keep your recovery codes somewhere safe.')}</p><div className="flex flex-wrap items-end gap-2"><TextField label={t('Authenticator code')} value={disableCode} onChange={setDisableCode} autoComplete="one-time-code" placeholder="000000"/><Button variant="outline" size="sm" loading={busy === '2fa-disable'} disabled={!disableCode.trim()} onClick={() => void turnOff2FA()}><X className="h-4 w-4"/>{t('Turn off')}</Button><Button variant="ghost" size="sm" loading={busy === 'recovery-codes'} onClick={() => void showNewRecoveryCodes()}><RefreshCw className="h-4 w-4"/>{t('Regenerate recovery codes')}</Button></div></div>}
+        {security?.twoFactorEnabled && <div className="flex flex-wrap items-end justify-between gap-4"><p className="max-w-xl text-sm leading-6 text-muted-foreground">{t('Two-step verification is active for this account. Keep your recovery codes somewhere safe.')}</p><div className="flex flex-wrap items-end gap-2"><Button variant="outline" size="sm" loading={busy === '2fa-disable'} disabled={!sudoVerified} onClick={() => void turnOff2FA()}><X className="h-4 w-4"/>{t('Turn off')}</Button><Button variant="ghost" size="sm" loading={busy === 'recovery-codes'} disabled={!sudoVerified} onClick={() => void showNewRecoveryCodes()}><RefreshCw className="h-4 w-4"/>{t('Regenerate recovery codes')}</Button></div></div>}
         {recoveryCodes.length > 0 && <div className="mt-5 rounded-xl border border-emerald-500/25 bg-emerald-500/[.06] p-4"><div className="flex flex-wrap items-center justify-between gap-3"><div><p className="text-sm font-semibold text-secondary-foreground">{t('Save your recovery codes')}</p><p className="mt-1 text-xs text-muted-foreground">{t('Each recovery code can only be used once.')}</p></div><Button variant="outline" size="sm" onClick={() => void navigator.clipboard?.writeText(recoveryCodes.join('\n')).then(() => toast(t('Copied')))}><Copy className="h-4 w-4"/>{t('Copy codes')}</Button></div><div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">{recoveryCodes.map((code) => <code key={code} className="rounded-md bg-card px-2 py-1.5 text-center font-mono text-xs text-secondary-foreground">{code}</code>)}</div></div>}
       </SettingsSection>
 
       <SettingsSection title={t('Password')} description={security?.passwordLastChangedAt ? `${t('Last changed')} · ${new Date(security.passwordLastChangedAt).toLocaleDateString()}` : t('Change your password to keep the account secure.')} icon={<LockKeyhole className="h-4 w-4"/>}>
-        <div className="grid gap-4 sm:grid-cols-3"><TextField label={t('Current password')} type="password" value={currentPassword} onChange={setCurrentPassword} autoComplete="current-password"/><TextField label={t('New password')} type="password" value={newPassword} onChange={setNewPassword} autoComplete="new-password"/><div className="flex items-end"><Button variant="primary" size="sm" loading={busy === 'password'} disabled={!currentPassword || newPassword.length < 8} onClick={() => void savePassword()}><Save className="h-4 w-4"/>{t('Update password')}</Button></div></div>
+        <div className="grid gap-4 sm:grid-cols-2"><TextField label={t('New password')} type="password" value={newPassword} onChange={setNewPassword} autoComplete="new-password"/><div className="flex items-end"><Button variant="primary" size="sm" loading={busy === 'password'} disabled={!sudoVerified || newPassword.length < 8} onClick={() => void savePassword()}><Save className="h-4 w-4"/>{t('Update password')}</Button></div></div>
       </SettingsSection>
 
       <SettingsSection title={t('Active sessions')} description={t('Review devices signed in to your account and revoke sessions you do not recognize.')} icon={<Laptop className="h-4 w-4"/>} action={sessions.some((session) => !session.current) && <Button variant="outline" size="sm" loading={busy === 'sessions-all'} onClick={() => void revokeOtherSessions()}>{t('Sign out other sessions')}</Button>}>

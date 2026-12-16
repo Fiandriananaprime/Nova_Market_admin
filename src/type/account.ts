@@ -29,7 +29,7 @@ export interface TwoFactorSetup {
 }
 
 export interface RecoveryCodesResponse {
-  codes: string[];
+  recoveryCodes: string[];
 }
 
 export interface AccountSession {
