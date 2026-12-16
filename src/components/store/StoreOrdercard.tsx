@@ -10,12 +10,9 @@ interface OrderCardProps {
 const statusStyles: Record<Order["status"], string> = {
   pending: "bg-yellow-100 text-yellow-700",
   confirmed: "bg-blue-100 text-blue-700",
-  processing: "bg-purple-100 text-purple-700",
-  preparing: "bg-orange-100 text-orange-700",
-  shipped: "bg-indigo-100 text-indigo-700",
+  out_of_delivery: "bg-indigo-100 text-indigo-700",
   delivered: "bg-green-100 text-green-700",
   cancelled: "bg-red-100 text-red-700",
-  refunded: "bg-gray-100 text-gray-700",
 };
 
 const paymentStatusStyles: Record<Order["paymentStatus"], string> = {
@@ -33,12 +30,9 @@ export default function OrderCard({ order }: OrderCardProps) {
     const statusLabels: Record<Order["status"], string> = {
       pending: t("Pending"),
       confirmed: t("Confirmed"),
-      processing: t("Processing"),
-      preparing: t("Preparing"),
-      shipped: t("Shipped"),
+      out_of_delivery: t("Out for delivery"),
       delivered: t("Delivered"),
       cancelled: t("Cancelled"),
-      refunded: t("Refunded"),
     };
     
     const paymentLabels: Record<Order["paymentStatus"], string> = {
