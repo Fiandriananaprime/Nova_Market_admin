@@ -94,7 +94,7 @@ export default function RegisterSeller({ onBack }: { onBack?: () => void }) {
               {documentTypes.map((document) => <option key={document.value} value={document.value}>{document.label}</option>)}
             </select>
           </div>
-          <Input value={form.fileUrl} label={t("Firebase Storage object path", "Chemin du document dans Firebase Storage")} placeholder={`seller-kyc/${user.id}/identity/document.pdf`} icon={<FileText className="w-4 h-4" />} onChange={(event) => setForm((current) => ({ ...current, fileUrl: event.target.value }))} />
+          <Input value={form.fileUrl} label={t("Firebase Storage object path", "Chemin du document dans Firebase Storage")} placeholder={`seller-kyc/${user.id ?? user.userId}/identity/document.pdf`} icon={<FileText className="w-4 h-4" />} onChange={(event) => setForm((current) => ({ ...current, fileUrl: event.target.value }))} />
           <p className="text-xs text-muted-foreground">{t("Upload the file to your own seller-kyc folder in Firebase Storage first. Enter its object path, not a download URL. The API verifies ownership and file metadata.", "Téléversez d'abord le fichier dans votre dossier seller-kyc sur Firebase Storage. Saisissez son chemin d'objet, pas une URL de téléchargement. L'API vérifie la propriété et les métadonnées du fichier.")}</p>
           {error && <p className="text-sm text-red-500">{error}</p>}
           <Button type="submit" className="w-full" size="lg" loading={loading}>{t("Submit application", "Soumettre la candidature")}</Button>
