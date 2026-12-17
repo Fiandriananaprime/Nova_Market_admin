@@ -1,7 +1,10 @@
 export interface Category {
     id: string,
     name: string,
-    count?: number,
-    parentId?: string | null,
+    nameF: string,
+    icon: string,
+    image: string,
+    count: number,
+    parentId?: string,
     children? : Category[]
 }

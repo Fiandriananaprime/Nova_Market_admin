@@ -24,16 +24,16 @@ export const setupTwoFactor = async () =>
   (await api.post<TwoFactorSetup>('/account/2fa/setup')).data;
 
 export const verifyTwoFactor = async (code: string) =>
-  (await api.post<RecoveryCodesResponse>('/account/2fa/verify', { code })).data;
+  api.post<void>('/account/2fa/verify', { code });
 
-export const disableTwoFactor = async (code: string) =>
-  api.post('/account/2fa/disable', { code });
+export const disableTwoFactor = async () =>
+  api.delete('/account/2fa');
 
 export const regenerateRecoveryCodes = async () =>
   (await api.post<RecoveryCodesResponse>('/account/2fa/recovery-codes')).data;
 
 export const getAccountSessions = async () =>
-  (await api.get<AccountSession[]>('/account/sessions')).data;
+  (await api.get<{ sessions: AccountSession[] }>('/account/sessions')).data.sessions;
 
 export const revokeAccountSession = async (id: string) =>
   api.delete(`/account/sessions/${encodeURIComponent(id)}`);
@@ -41,8 +41,8 @@ export const revokeAccountSession = async (id: string) =>
 export const revokeOtherAccountSessions = async () =>
   api.delete('/account/sessions');
 
-export const changeAccountPassword = async (currentPassword: string, newPassword: string) =>
-  api.patch('/account/password', { currentPassword, newPassword });
+export const changeAccountPassword = async (newPassword: string) =>
+  api.patch('/account/profile', { password: newPassword });
 
 export const sendSudoVerification = async (channel: VerificationChannel) =>
   api.post(`/auth/sudo/${channel}`);
@@ -51,16 +51,16 @@ export const verifySudoMode = async (channel: VerificationChannel, code: string)
   api.post(`/auth/sudo/${channel}/verify`, { code });
 
 export const requestAccountEmailChange = async (email: string) =>
-  api.patch('/account/email', { email });
+  api.patch('/account/profile', { email });
 
 export const confirmAccountEmailChange = async (code: string) =>
-  api.post('/account/email/confirm', { code });
+  api.post('/account/profile/verify', { code, channel: 'email' });
 
 export const requestAccountPhoneChange = async (phone: string) =>
-  api.patch('/account/phone', { phone });
+  api.patch('/account/profile', { phone });
 
 export const confirmAccountPhoneChange = async (code: string) =>
-  api.post('/account/phone/confirm', { code });
+  api.post('/account/profile/verify', { code, channel: 'phone' });
 
 export const getAdminPersonalSettings = async () =>
   (await api.get<AdminPersonalSettings>('/admin/settings')).data;

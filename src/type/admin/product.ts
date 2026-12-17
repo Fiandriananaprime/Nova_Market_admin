@@ -13,7 +13,5 @@ export interface AdminGetProductsQueryParams {
   search?: string;
   page?: number;
   limit?: number;
-  status?: 'all' | 'approved' | 'pending' | 'rejected' | 'inactive';
-  sortBy?: 'price' | 'status' | 'submitted';
-  sortDirection?: 'asc' | 'desc';
+  status?: 'approved' | 'pending' | 'rejected';
 }
