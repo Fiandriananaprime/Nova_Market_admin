@@ -4,6 +4,10 @@ export const register = async (payload: RegisterRequest): Promise<AuthUser> => {
   const response = await baseApi.post<AuthUser>("/auth/register", payload);
   return response.data;
 };
+export const verifyEmail = async (code: string): Promise<void> => {
+  await baseApi.post("/auth/email/verify", { code });
+};
+
 export const registerSeller = async (payload: RegisterSellerRequest): Promise<RegisterSellerResponse> => {
   const response = await api.post<RegisterSellerResponse>("/auth/register/seller", payload);
   return response.data;
