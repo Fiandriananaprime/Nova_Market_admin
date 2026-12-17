@@ -44,7 +44,7 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const data = await register(form);
+      await register(form);
       toast('Compte créé. Saisissez le code envoyé à votre adresse email.');
       navigate('/verify-email');
     } catch (error) {
