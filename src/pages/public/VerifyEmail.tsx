@@ -17,7 +17,7 @@ export default function VerifyEmail() {
   const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError(null);
-    if (!/^\\d{6}$/.test(code)) {
+    if (!/^\d{6}$/.test(code)) {
       setError(t("Enter the six-digit verification code.", "Saisissez le code de vérification à six chiffres."));
       return;
     }
@@ -40,7 +40,7 @@ export default function VerifyEmail() {
       <form onSubmit={handleSubmit} className="w-full max-w-sm rounded-2xl border border-border bg-card p-6 shadow-sm space-y-4">
         <h1 className="text-xl font-bold text-foreground">{t("Verify your email", "Vérifiez votre email")}</h1>
         <p className="text-sm text-muted-foreground">{t("Enter the six-digit code sent to the email address used during registration.", "Saisissez le code à six chiffres envoyé à l'adresse utilisée lors de l'inscription.")}</p>
-        <Input value={code} onChange={(event) => setCode(event.target.value.replace(/\\D/g, "").slice(0, 6))} label={t("Verification code", "Code de vérification")} placeholder="000000" />
+        <Input value={code} onChange={(event) => setCode(event.target.value.replace(/\D/g, "").slice(0, 6))} label={t("Verification code", "Code de vérification")} placeholder="000000" />
         {error && <p className="text-sm text-red-500">{error}</p>}
         <Button type="submit" className="w-full" loading={loading}>{t("Verify email", "Vérifier l'email")}</Button>
         <p className="text-center text-sm text-muted-foreground"><Link to="/register" className="hover:underline">{t("Back to registration", "Retour à l'inscription")}</Link></p>
