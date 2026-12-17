@@ -14,7 +14,7 @@ export default function Login() {
   const { toast } = useToast();
 
   const [form, setForm] = useState<LoginRequest>({
-    email: '',
+    identifier: '',
     password: '',
     remember: false,
   });
@@ -29,7 +29,7 @@ const handleSubmit = async (
   e.preventDefault();
   setError(null);
 
-  if (!form.email.trim() || !form.password.trim()) {
+  if (!form.identifier.trim() || !form.password.trim()) {
     setError('Veuillez saisir votre email et votre mot de passe.');
     return;
   }
@@ -37,27 +37,14 @@ const handleSubmit = async (
   setLoading(true);
 
   try {
-    const data = await login(form);
+    const user = await login(form);
 
-    localStorage.setItem(
-      "accessToken",
-      data.tokens.accessToken
-    );
+    localStorage.setItem("user", JSON.stringify(user));
 
-    localStorage.setItem(
-      "refreshToken",
-      data.tokens.refreshToken
-    );
-
-    localStorage.setItem(
-      "user",
-      JSON.stringify(data.user)
-    );
-
-    setUserRole(data.user.role);
+    setUserRole(user.role);
     toast('Connexion réussie.');
 
-    switch (data.user.role) {
+    switch (user.role) {
       case "admin":
         navigate("/admin");
         break;
@@ -109,11 +96,11 @@ const handleSubmit = async (
           <div className="bg-card border border-border rounded-2xl p-6 shadow-sm">
             <div className="space-y-4">
               <Input
-                label={t('Email', 'Adresse email')}
-                type="email"
-                name="email"
-                placeholder="andry@email.com"
-                value={form.email}
+                label={t('Email or phone', 'Email ou téléphone')}
+                type="text"
+                name="identifier"
+                placeholder="andry@email.com ou +261340000000"
+                value={form.identifier}
                 onChange={handleChange}
                 icon={<Mail className="w-4 h-4" />}
             />
