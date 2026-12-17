@@ -11,7 +11,7 @@ import { useToast } from '../../contexts/ToastContext';
 
 export default function Register() {
   const navigate = useNavigate();
-  const { setUserRole, t } = useApp();
+  const { t } = useApp();
   const { toast } = useToast();
   const [step, setStep] = useState<'choose' | 'buyer' | 'seller'>('choose');
   const [loading, setLoading] = useState(false);
@@ -45,9 +45,8 @@ export default function Register() {
 
     try {
       const data = await register(form);
-      setUserRole(data.role);
-      toast('Compte créé. Vérifiez votre adresse email avant de vous connecter.');
-      navigate('/login');
+      toast('Compte créé. Saisissez le code envoyé à votre adresse email.');
+      navigate('/verify-email');
     } catch (error) {
       console.error('Error registering user:', error);
       const message = getApiErrorMessage(error, 'Impossible de créer le compte. Vérifiez vos informations.');
