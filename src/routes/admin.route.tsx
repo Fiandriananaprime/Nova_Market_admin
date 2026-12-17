@@ -1,225 +1,38 @@
-import { lazy, Suspense } from "react";
-
-import AdminLayout from "../layouts/AdminLayout";
-
-const AdminDashboard = lazy(
-  () => import("../pages/dashboard/Dashboard")
-);
-
-const AdminUsers = lazy(
-  () => import("../pages/users/Users")
-);
-
-const UserDetails = lazy(
-  () => import("../pages/users/UserDetail")
-);
-
-const AdminSettings = lazy(
-  () => import("../pages/users/Settings")
-);
-
-const SellerApplications = lazy(
-  () => import("../pages/SellerApplication/SellerApplications")
-);
-
-const SellerApplicationDetails = lazy(
-  () => import("../pages/SellerApplication/SellerApplicationDetail")
-);
-
-const AdminProducts = lazy(
-  () => import("../pages/products/Products")
-);
-
-const ProductAbout = lazy(
-  () => import("../pages/products/ProductAbout")
-);
-
-const AdminOrders = lazy(
-  () => import("../pages/orders/Orders")
-);
-
-const OrderDetail = lazy(
-  () => import("../pages/orders/OrderDetail")
-);
-
-const AdminPayments = lazy(
-  () => import("../pages/payment/Payments")
-);
-
-const SellerPromotions = lazy(
-  () => import("../pages/payment/Promotions")
-);
-
-const Analytics = lazy(
-  () => import("../pages/analytics/Analytics")
-);
-
-const SellerManagement = lazy(
-  () => import("../pages/stores/Stores")
-);
-
-const StoreAdminDetail = lazy(
-  () => import("../pages/stores/StoreDetail")
-);
-
-function LazyPage({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  return (
-    <Suspense
-      fallback={
-        <div className="flex min-h-[400px] items-center justify-center">
-          <div className="text-sm text-muted-foreground">
-            Loading...
-          </div>
-        </div>
-      }
-    >
-      {children}
-    </Suspense>
-  );
-}
+import AdminLayout from '../layouts/AdminLayout';
+import AdminDashboard from '../pages/admin/Dashboard';
+import AdminUsers from '../pages/admin/Users';
+import SellerApplications from '../pages/admin/SellerApplications';
+import AdminProducts from '../pages/admin/Products';
+import AdminCategories from '../pages/admin/Categories';
+import AdminOrders from '../pages/admin/Orders';
+import AdminSettings from '../pages/admin/Settings';
+import AdminPayments from '../pages/admin/Payments';
+import SellerPromotions from '../pages/seller/Promotions';
+import SellerReviews from '../pages/seller/Reviews';
+import SellerAnalytics from '../pages/seller/Analytics';
+import UserDetails from '@/components/admin/UserDetail';
+import SellerApplicationDetails from '@/components/admin/SellerApplicationDetail';
+import ProductAbout from '@/pages/admin/ProductAbout';
 
 export const adminRoutes = {
-  path: "/admin",
+  path: '/admin',
   Component: AdminLayout,
-
   children: [
-    {
-      index: true,
-      element: (
-        <LazyPage>
-          <AdminDashboard />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "users",
-      element: (
-        <LazyPage>
-          <AdminUsers />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "users/:id",
-      element: (
-        <LazyPage>
-          <UserDetails />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "sellers",
-      element: (
-        <LazyPage>
-          <SellerManagement />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "sellers/:id",
-      element: (
-        <LazyPage>
-          <StoreAdminDetail />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "sellers/applications",
-      element: (
-        <LazyPage>
-          <SellerApplications />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "sellers/applications/:id",
-      element: (
-        <LazyPage>
-          <SellerApplicationDetails />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "products",
-      element: (
-        <LazyPage>
-          <AdminProducts />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "products/:id",
-      element: (
-        <LazyPage>
-          <ProductAbout />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "orders",
-      element: (
-        <LazyPage>
-          <AdminOrders />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "orders/:id",
-      element: (
-        <LazyPage>
-          <OrderDetail />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "payments",
-      element: (
-        <LazyPage>
-          <AdminPayments />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "promotions",
-      element: (
-        <LazyPage>
-          <SellerPromotions />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "reports",
-      element: (
-        <LazyPage>
-          <Analytics />
-        </LazyPage>
-      ),
-    },
-
-    {
-      path: "settings",
-      element: (
-        <LazyPage>
-          <AdminSettings />
-        </LazyPage>
-      ),
-    },
+    { index: true, Component: AdminDashboard },
+    { path: 'users', Component: AdminUsers },
+    { path: 'users/:id', Component: UserDetails },
+    { path: 'buyers', Component: AdminUsers },
+    { path: 'sellers', Component: AdminUsers },
+    { path: 'sellers/applications', Component: SellerApplications },
+    { path: 'sellers/applications/:id', Component: SellerApplicationDetails },
+    { path: 'products', Component: AdminProducts },
+    { path: 'products/:id', Component: ProductAbout },
+    { path: 'categories', Component: AdminCategories },
+    { path: 'orders', Component: AdminOrders },
+    { path: 'payments', Component: AdminPayments },
+    { path: 'promotions', Component: SellerPromotions },
+    { path: 'reviews', Component: SellerReviews },
+    { path: 'reports', Component: SellerAnalytics },
+    { path: 'settings', Component: AdminSettings },
   ],
 };

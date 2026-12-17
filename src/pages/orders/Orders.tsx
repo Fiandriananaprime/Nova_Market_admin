@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next';
 import { formatMillionAr, formatPrice } from '@/hook/format';
 import type { Order, OrderQueryParam, OrderStatus, TrackingPoint } from '@/type/order/order';
 
-const statuses: Array<OrderStatus | 'all'> = ['all', 'pending', 'confirmed', 'processing', 'preparing', 'shipped', 'delivered', 'cancelled', 'refunded'];
+const statuses: Array<OrderStatus | 'all'> = ['all', 'pending', 'confirmed', 'out_of_delivery', 'delivered', 'cancelled'];
 const lastLocation = (order: Order): TrackingPoint | undefined => order.deliveryTracking?.currentLocation ?? order.tracking?.at(-1);
 
 export default function AdminOrdersList() {
@@ -20,7 +20,6 @@ export default function AdminOrdersList() {
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState<OrderStatus | 'all'>('all');
   const [payment, setPayment] = useState<OrderQueryParam['paymentMethod'] | 'all'>('all');
-  const [deliveryStatus, setDeliveryStatus] = useState('all');
   const [sellerId, setSellerId] = useState('');
   const [buyerId, setBuyerId] = useState('');
   const [sortDate, setSortDate] = useState<OrderQueryParam['sortDate']>('desc');
@@ -37,26 +36,30 @@ export default function AdminOrdersList() {
     setLoading(true);
     getOrder({ search: search.trim() || undefined, page, limit: 100, status: status === 'all' ? undefined : status,
       paymentMethod: payment === 'all' ? undefined : payment, sortDate,
-      deliveryStatus: deliveryStatus === 'all' ? undefined : deliveryStatus,
       sellerId: sellerId.trim() || undefined, buyerId: buyerId.trim() || undefined })
       .then((result) => {
         if (!active) return;
-        setOrders(result.data ?? []);
-        setCounts(result.counts ?? { all: 0, pending: 0, delivered: 0, totalPrice: 0 });
-        setPages(result.meta?.totalPages || 1);
-        setSelectedId((current) => result.data.some((order) => order.id === current) ? current : result.data[0]?.id ?? null);
+        const pageOrders = result.data;
+        setOrders(pageOrders);
+        setCounts({
+          all: result.meta.total,
+          pending: pageOrders.filter((order) => order.status === 'pending').length,
+          delivered: pageOrders.filter((order) => order.status === 'delivered').length,
+          totalPrice: pageOrders.reduce((total, order) => total + order.total, 0),
+        });
+        setPages(result.meta.totalPages || 1);
+        setSelectedId((current) => pageOrders.some((order) => order.id === current) ? current : pageOrders[0]?.id ?? null);
       })
       .catch((error) => { if (active) toast(error instanceof Error ? error.message : t('Failed to fetch orders Data'), 'error'); })
       .finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [buyerId, deliveryStatus, page, payment, reload, search, sellerId, sortDate, status, toast, t]);
+  }, [buyerId, page, payment, reload, search, sellerId, sortDate, status, toast, t]);
 
   useEffect(() => {
     let active = true;
     setMapLoading(true);
     const params = { search: search.trim() || undefined, limit: 100, status: status === 'all' ? undefined : status,
       paymentMethod: payment === 'all' ? undefined : payment, sortDate,
-      deliveryStatus: deliveryStatus === 'all' ? undefined : deliveryStatus,
       sellerId: sellerId.trim() || undefined, buyerId: buyerId.trim() || undefined };
     const loadMapOrders = async () => {
       try {
@@ -80,9 +83,13 @@ export default function AdminOrdersList() {
     };
     void loadMapOrders();
     return () => { active = false; };
-  }, [buyerId, deliveryStatus, payment, reload, search, sellerId, sortDate, status, toast, t]);
+  }, [buyerId, payment, reload, search, sellerId, sortDate, status, toast, t]);
 
   const selected = useMemo(() => allMapOrders.find((order) => order.id === selectedId) ?? orders.find((order) => order.id === selectedId) ?? null, [allMapOrders, orders, selectedId]);
+  const labelStatus = (value: OrderStatus | 'all') => {
+    if (value === 'all') return t('All');
+    return t(value === 'out_of_delivery' ? 'Out for delivery' : value[0].toUpperCase() + value.slice(1));
+  };
   const mapOrders = allMapOrders.filter((order) => lastLocation(order));
   const coords = mapOrders.map((order) => lastLocation(order)!);
   const latMin = Math.min(...coords.map((point) => point.latitude), -25.7), latMax = Math.max(...coords.map((point) => point.latitude), -12.0);
@@ -99,10 +106,10 @@ export default function AdminOrdersList() {
     </div>
 
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-      <StatCard title={t('Total Orders')} value={counts.all} icon={<ShoppingBag className="h-5 w-5" />} color="#147D76" />
-      <StatCard title={t('Pending')} value={counts.pending} icon={<Clock3 className="h-5 w-5" />} color="#D89132" />
-      <StatCard title={t('Delivered')} value={counts.delivered} icon={<PackageCheck className="h-5 w-5" />} color="#3F9B73" />
-      <StatCard title={t('Total Volume')} value={formatMillionAr(counts.totalPrice)} icon={<Activity className="h-5 w-5" />} color="#6959C8" />
+      <StatCard title={t('Matching Orders')} value={counts.all} icon={<ShoppingBag className="h-5 w-5" />} color="#147D76" />
+      <StatCard title={t('Pending on current page')} value={counts.pending} icon={<Clock3 className="h-5 w-5" />} color="#D89132" />
+      <StatCard title={t('Delivered on current page')} value={counts.delivered} icon={<PackageCheck className="h-5 w-5" />} color="#3F9B73" />
+      <StatCard title={t('Page volume')} value={formatMillionAr(counts.totalPrice)} icon={<Activity className="h-5 w-5" />} color="#6959C8" />
     </div>
 
     <section className="overflow-hidden rounded-2xl border border-border bg-card shadow-sm">
@@ -139,11 +146,10 @@ export default function AdminOrdersList() {
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
         <div className="relative min-w-[220px] flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"/><input value={search} onChange={(event) => {setSearch(event.target.value);setPage(1)}} placeholder={t('Search orders, buyers, sellers...')} className="h-10 w-full rounded-lg border border-border bg-background pl-9 pr-3 text-sm outline-none transition focus:border-primary focus:ring-2 focus:ring-primary/15" /></div>
         <select aria-label={t('Payment')} value={payment} onChange={(event) => {setPayment(event.target.value as typeof payment);setPage(1)}} className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-secondary-foreground"><option value="all">{t('All payments')}</option><option value="mvola">MVola</option><option value="orange_money">Orange Money</option><option value="card">{t('Card')}</option><option value="cod">COD</option></select>
-        <select aria-label={t('Delivery status')} value={deliveryStatus} onChange={(event) => {setDeliveryStatus(event.target.value);setPage(1)}} className="h-10 rounded-lg border border-border bg-background px-3 text-sm text-secondary-foreground"><option value="all">{t('All delivery statuses')}</option>{['pending','preparing','processing','delivered','cancelled','failed'].map((value) => <option key={value} value={value}>{t(value[0].toUpperCase() + value.slice(1))}</option>)}</select>
         <Button variant="outline" size="sm" onClick={() => setSortDate((value) => value === 'desc' ? 'asc' : 'desc')}><ArrowDownUp className="h-4 w-4"/>{t(sortDate === 'desc' ? 'Newest first' : 'Oldest first')}</Button>
       </div>
       <details className="group border-b border-border px-4 py-2"><summary className="w-fit cursor-pointer text-xs font-semibold text-muted-foreground hover:text-primary">{t('Filter by buyer or seller ID')}</summary><div className="grid gap-3 py-3 sm:grid-cols-2"><input value={buyerId} onChange={(event) => {setBuyerId(event.target.value);setPage(1)}} placeholder={t('Buyer ID')} className="h-9 rounded-lg border border-border bg-background px-3 text-xs outline-none focus:border-primary"/><input value={sellerId} onChange={(event) => {setSellerId(event.target.value);setPage(1)}} placeholder={t('Seller ID')} className="h-9 rounded-lg border border-border bg-background px-3 text-xs outline-none focus:border-primary"/></div></details>
-      <div className="flex gap-1 overflow-x-auto border-b border-border px-4 pt-3">{statuses.map((value) => <button key={value} onClick={() => {setStatus(value);setPage(1)}} className={`relative shrink-0 px-3 py-2 text-xs font-medium capitalize transition ${status === value ? 'text-primary' : 'text-muted-foreground hover:text-secondary-foreground'}`}>{value === 'all' ? t('All') : t(value[0].toUpperCase() + value.slice(1))}{status === value && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"/>}</button>)}</div>
+      <div className="flex gap-1 overflow-x-auto border-b border-border px-4 pt-3">{statuses.map((value) => <button key={value} onClick={() => {setStatus(value);setPage(1)}} className={`relative shrink-0 px-3 py-2 text-xs font-medium capitalize transition ${status === value ? 'text-primary' : 'text-muted-foreground hover:text-secondary-foreground'}`}>{labelStatus(value)}{status === value && <span className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-primary"/>}</button>)}</div>
       {loading ? <div className="space-y-3 p-5">{Array.from({length: 5}).map((_, index) => <Skeleton key={index} className="h-14 w-full rounded-lg" />)}</div> : orders.length ? <div className="divide-y divide-border">{orders.map((order) => <button key={order.id} onClick={() => setSelectedId(order.id)} className={`grid w-full grid-cols-[minmax(130px,1fr)_minmax(110px,1fr)_minmax(120px,1fr)_auto_auto] items-center gap-4 px-5 py-4 text-left transition hover:bg-secondary/40 ${order.id === selectedId ? 'bg-primary/[.035]' : ''}`}>
         <span><span className="block font-mono text-xs font-semibold text-primary">#{order.id}</span><span className="mt-1 block text-xs text-muted-foreground">{new Date(order.createdAt).toLocaleDateString()}</span></span>
         <span className="truncate text-sm font-medium text-secondary-foreground">{order.buyerName}</span><span className="truncate text-xs text-muted-foreground">{order.sellers.map((seller) => seller.name).join(', ') || t('Seller unavailable')}</span><StatusBadge status={order.status}/><span className="text-right text-sm font-semibold text-secondary-foreground">{formatPrice(order.total)}</span>
