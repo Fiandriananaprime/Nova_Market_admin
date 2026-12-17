@@ -1,133 +1,104 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router';
-
-import { User, Mail, Lock, Building2, Phone, MapPin } from 'lucide-react';
-import { Button, Input } from '../../components/ui';
-
-import { RegisterSellerRequest, RegisterSellerResponse } from '../../type/auth';
-import { registerSeller } from '@/api/auth.api';
-import { useApp } from '@/contexts/AppContext';
-import { getApiErrorMessage } from '@/api/errorMessage';
-import { useToast } from '@/contexts/ToastContext';
-
-interface RegisterSellerProps {
-  onBack?: () => void;
-}
-
-export default function RegisterSeller({ onBack}: RegisterSellerProps ) {
+import { useEffect, useState } from "react";
+import { Link, useNavigate } from "react-router";
+import { Building2, FileText, MapPin } from "lucide-react";
+import { Button, Input } from "../../components/ui";
+import { getMe, registerSeller } from "../../api/auth.api";
+import type { AuthUser, RegisterSellerRequest, SellerDocumentType } from "../../type/auth";
+import { getApiErrorMessage } from "../../api/errorMessage";
+import { useApp } from "../../contexts/AppContext";
+import { useToast } from "../../contexts/ToastContext";
+const documentTypes: Array<{ value: SellerDocumentType; label: string }> = [
+  { value: "identity", label: "Identity document" },
+  { value: "business_registration", label: "Business registration" },
+  { value: "tax_document", label: "Tax document" },
+  { value: "bank_account", label: "Bank account document" },
+];
+export default function RegisterSeller() {
+  const navigate = useNavigate();
   const { t } = useApp();
   const { toast } = useToast();
-  const navigate = useNavigate();
-
+  const [user, setUser] = useState<AuthUser | null>(null);
+  const [checkingSession, setCheckingSession] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState({
-    firstName: '',
-    lastName: '',
-    email: '',
-    password: '',
-    businessName: '',
-    phone: '',
-    location: '',
+    name: "", location: "", businessType: "individual" as "individual" | "company",
+    documentType: "identity" as SellerDocumentType, fileUrl: "",
   });
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  useEffect(() => {
+    let active = true;
+    getMe().then((currentUser) => { if (active) setUser(currentUser); })
+      .catch(() => { if (active) setUser(null); })
+      .finally(() => { if (active) setCheckingSession(false); });
+    return () => { active = false; };
+  }, []);
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     setError(null);
-
-    const payload: RegisterSellerRequest = {
-      firstName: form.firstName.trim(),
-      lastName: form.lastName.trim(),
-      email: form.email.trim(),
-      password: form.password,
-      businessName: form.businessName.trim(),
-      phone: form.phone.trim(),
-      location: form.location.trim(),
-    };
-
-    if (!payload.firstName || !payload.lastName || !payload.email || !payload.password || !payload.businessName || !payload.phone || !payload.location) {
-      setError('Veuillez remplir tous les champs obligatoires.');
+    if (!user) {
+      setError(t("Sign in before submitting a seller application.", "Connectez-vous avant de soumettre une candidature vendeur."));
       return;
     }
-
+    const fileUrl = form.fileUrl.trim();
+    if (!form.name.trim() || !form.location.trim() || !fileUrl) {
+      setError(t("Complete all required fields.", "Veuillez remplir tous les champs obligatoires."));
+      return;
+    }
+    const payload: RegisterSellerRequest = {
+      store: { name: form.name.trim(), location: form.location.trim(), businessType: form.businessType,
+        documents: [{ type: form.documentType, fileUrl }] },
+    };
     setLoading(true);
     try {
-      const data: RegisterSellerResponse = await registerSeller(payload);
-      if (data.status === 'pending') {
-        toast('Votre candidature a été envoyée.');
-        navigate('/received');
+      const result = await registerSeller(payload);
+      if (result.status === "pending") {
+        toast(t("Your seller application has been submitted.", "Votre candidature vendeur a été envoyée."));
+        navigate("/received");
+      } else {
+        setError(t("The application was not submitted. Please check its current status.", "La candidature n'a pas été envoyée. Vérifiez son statut."));
       }
-    } catch (error) {
-      console.error('Error registering seller:', error);
-      const message = getApiErrorMessage(error, 'Impossible de soumettre la candidature. Vérifiez vos informations et réessayez.');
-      setError(message);
-      toast(message, 'error');
-    } finally {
-      setLoading(false);
-    }
+    } catch (submitError) {
+      const message = getApiErrorMessage(submitError, t("Unable to submit the seller application.", "Impossible de soumettre la candidature vendeur."));
+      setError(message); toast(message, "error");
+    } finally { setLoading(false); }
   };
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setForm({
-        ...form,
-        [name]: value,
-    });
-  }
-
+  if (checkingSession) return <div className="min-h-screen flex items-center justify-center text-sm text-muted-foreground">{t("Checking your session...", "Vérification de votre session...")}</div>;
+  if (!user) return (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="w-full max-w-md rounded-2xl border border-border bg-card p-6 text-center">
+        <h1 className="text-xl font-bold text-foreground">{t("Sign in to apply as a seller", "Connectez-vous pour devenir vendeur")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("Seller applications require an authenticated account. Create a buyer account first, verify your email, then sign in.", "Une candidature vendeur exige un compte connecté. Créez d'abord un compte acheteur, vérifiez votre email, puis connectez-vous.")}</p>
+        <Link to="/login" className="mt-5 inline-flex"><Button>{t("Sign in", "Se connecter")}</Button></Link>
+      </div>
+    </div>
+  );
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-6">
-          <h1 className="text-2xl font-bold font-display text-foreground mb-1">
-            {t('Seller application', 'Candidature vendeur')}
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            {t('Tell us about your business.', 'Parlez-nous de votre entreprise.')}
-          </p>
+          <h1 className="text-2xl font-bold font-display text-foreground mb-1">{t("Seller application", "Candidature vendeur")}</h1>
+          <p className="text-sm text-muted-foreground">{user.email || user.phone}</p>
         </div>
-
         <form onSubmit={handleSubmit} className="bg-card border border-border rounded-2xl p-6 shadow-sm space-y-4">
-          <div className="pb-3 mb-1 border-b border-border">
-            <h3 className="text-sm font-semibold text-foreground">
-              {t('Personal information', 'Informations personnelles')}
-            </h3>
+          <Input value={form.name} label={t("Store name", "Nom de la boutique")} placeholder="My Store MG" icon={<Building2 className="w-4 h-4" />} onChange={(event) => setForm((current) => ({ ...current, name: event.target.value }))} />
+          <Input value={form.location} label={t("Location", "Localisation")} placeholder="Antananarivo" icon={<MapPin className="w-4 h-4" />} onChange={(event) => setForm((current) => ({ ...current, location: event.target.value }))} />
+          <div>
+            <label className="mb-1 block text-sm font-medium text-foreground">{t("Business type", "Type d'entreprise")}</label>
+            <select value={form.businessType} onChange={(event) => setForm((current) => ({ ...current, businessType: event.target.value as "individual" | "company" }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+              <option value="individual">{t("Individual", "Particulier")}</option><option value="company">{t("Company", "Entreprise")}</option>
+            </select>
           </div>
-          <div className="grid grid-cols-2 gap-3">
-            <Input value={form.firstName} name="firstName" label={t('First name', 'Prénom')} placeholder="Jean" icon={<User className="w-4 h-4" />} onChange={handleChange} />
-            <Input value={form.lastName} name="lastName" label={t('Last name', 'Nom')} placeholder="Rakoto" icon={<User className="w-4 h-4" />} onChange={handleChange} />
+          <div>
+            <label className="mb-1 block text-sm font-medium text-foreground">{t("Document type", "Type de document")}</label>
+            <select value={form.documentType} onChange={(event) => setForm((current) => ({ ...current, documentType: event.target.value as SellerDocumentType }))} className="w-full rounded-lg border border-border bg-background px-3 py-2 text-sm text-foreground">
+              {documentTypes.map((document) => <option key={document.value} value={document.value}>{document.label}</option>)}
+            </select>
           </div>
-          <Input value={form.email} name="email" label="Email" type="email" placeholder="jean@business.mg" icon={<Mail className="w-4 h-4" />} onChange={handleChange} />
-
-          <div className="pb-3 mb-1 border-b border-border pt-2">
-            <h3 className="text-sm font-semibold text-foreground">
-              {t('Business information', 'Informations commerciales')}
-            </h3>
-          </div>
-          <Input value={form.businessName} name="businessName" label={t('Business name', 'Nom commercial')} placeholder="My Store MG" icon={<Building2 className="w-4 h-4" />} onChange={handleChange} />
-          <Input value={form.phone} name="phone" label={t('Phone', 'Téléphone')} type="tel" placeholder="+261 34 000 0000" icon={<Phone className="w-4 h-4" />} onChange={handleChange} />
-          <Input value={form.location} name="location" label={t('Location', 'Localisation')} placeholder="Antananarivo" icon={<MapPin className="w-4 h-4" />} onChange={handleChange} />
-          <Input value={form.password} name="password" label={t('Password', 'Mot de passe')} type="password" placeholder="••••••••" icon={<Lock className="w-4 h-4" />} onChange={handleChange} />
-
-          <p className="text-xs text-muted-foreground">
-            {t('Your application will be reviewed within 24-48 hours.', 'Votre candidature sera examinée sous 24-48 heures.')}
-          </p>
-
-          {error && (
-            <p className="text-sm text-red-500">{error}</p>
-          )}
-
-          <Button type="submit" className="w-full" size="lg" variant="accent" loading={loading}>
-            {t('Submit application', 'Soumettre la candidature')}
-          </Button>
+          <Input value={form.fileUrl} label={t("Firebase Storage object path", "Chemin du document dans Firebase Storage")} placeholder={`seller-kyc/${user.id}/identity/document.pdf`} icon={<FileText className="w-4 h-4" />} onChange={(event) => setForm((current) => ({ ...current, fileUrl: event.target.value }))} />
+          <p className="text-xs text-muted-foreground">{t("Upload the file to your own seller-kyc folder in Firebase Storage first. Enter its object path, not a download URL. The API verifies ownership and file metadata.", "Téléversez d'abord le fichier dans votre dossier seller-kyc sur Firebase Storage. Saisissez son chemin d'objet, pas une URL de téléchargement. L'API vérifie la propriété et les métadonnées du fichier.")}</p>
+          {error && <p className="text-sm text-red-500">{error}</p>}
+          <Button type="submit" className="w-full" size="lg" loading={loading}>{t("Submit application", "Soumettre la candidature")}</Button>
         </form>
-
-        {onBack && (
-          <p className="text-center text-sm mt-4">
-            <button type="button" onClick={onBack} className="text-muted-foreground hover:text-foreground">
-              ← {t('Back', 'Retour')}
-            </button>
-          </p>
-        )}
       </div>
     </div>
   );
