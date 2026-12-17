@@ -2,7 +2,7 @@ import { Address } from "../user"
 import { PaginationMeta } from "../catalog/product";
 export type paymentMethod = 'mvola' | 'orange_money' | 'card' | 'cod';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded' | 'partially_refunded';
-export type OrderStatus = 'pending' | 'confirmed' | 'processing' | 'preparing' | 'shipped' | 'delivered' | 'cancelled' | 'refunded';
+export type OrderStatus = 'pending' | 'confirmed' | 'out_of_delivery' | 'delivered' | 'cancelled';
 export type deliveryMethod = 'standard' | 'express' | 'pickup';
 
 export type OrderQueryParam = {
@@ -13,7 +13,6 @@ export type OrderQueryParam = {
     paymentMethod?: paymentMethod,
     sortAmount?: 'asc' | 'desc',
     sortDate?: 'asc' | 'desc',
-    deliveryStatus?: string,
     sellerId?: string,
     buyerId?: string,
     deliveryId?: string,
@@ -76,17 +75,6 @@ export interface DeliveryTracking {
 export interface OrderResponse {
     data : Order[],
     meta: PaginationMeta,
-    counts: {
-        all: number,
-        pending: number,
-        confirmed: number,
-        processing: number,
-        preparing: number,
-        shipped: number,
-        delivered: number,
-        cancelled: number,
-        totalPrice: number
-    }
 }
 
 export interface OrderSellerDetails extends OrderSeller {
