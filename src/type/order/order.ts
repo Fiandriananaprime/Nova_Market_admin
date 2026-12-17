@@ -44,7 +44,7 @@ export interface Order {
     buyerId: string,
     buyerName: string,
     items: OrderItem[],
-    sellers: OrderSeller[],
+    sellerNames: string[],
     subtotal: number,
     deliveryFee: number,
     total: number,
@@ -57,8 +57,7 @@ export interface Order {
     deliveryTracking?: DeliveryTracking;
     deliveryId?: string | null;
     estimatedDelivery: string,
-    note?: string,
-    createdAt: string
+    date: string
 }
 
 export interface DeliveryTracking {

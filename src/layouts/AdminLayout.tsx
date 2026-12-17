@@ -1,13 +1,12 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
-import { LayoutDashboard, Users, Package, Store, ShoppingCart, CreditCard, Tag, BarChart3, Settings, Bell, Menu, Sun, Moon, Globe, LogOut, UserCheck } from 'lucide-react';
+import { LayoutDashboard, Users, Package, Grid3x3, ShoppingCart, CreditCard, Tag, Star, BarChart3, Settings, Bell, Menu, Sun, Moon, Globe, LogOut, UserCheck } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useApp } from '../contexts/AppContext';
 import { logout } from '@/api/auth.api';
 import { useToast } from '../contexts/ToastContext';
 import Logo from '../assets/NovaLogo.png';
 import i18n from '../i18n';
-import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 
@@ -25,17 +24,14 @@ export default function AdminLayout() {
     { icon: <Users className="w-4.5 h-4.5" />, label: t("Users"), to: '/admin/users' },
     { icon: <UserCheck className="w-4.5 h-4.5" />, label: t("Seller Applications"), to: '/admin/sellers/applications' },
     { icon: <Package className="w-4.5 h-4.5" />, label: t("Products"), to: '/admin/products' },
-    { icon: <Store className="w-4.5 h-4.5" />, label: t("Stores"), to: '/admin/sellers' },
+    { icon: <Grid3x3 className="w-4.5 h-4.5" />, label: t("Categories"), to: '/admin/categories' },
     { icon: <ShoppingCart className="w-4.5 h-4.5" />, label: t("Orders"), to: '/admin/orders' },
     { icon: <CreditCard className="w-4.5 h-4.5" />, label: t("Payments"), to: '/admin/payments' },
     { icon: <Tag className="w-4.5 h-4.5" />, label: t("Promotions"), to: '/admin/promotions' },
+    { icon: <Star className="w-4.5 h-4.5" />, label: t("Reviews"), to: '/admin/reviews' },
     { icon: <BarChart3 className="w-4.5 h-4.5" />, label: t("Reports"), to: '/admin/reports' },
     { icon: <Settings className="w-4.5 h-4.5" />, label: t("Settings"), to: '/admin/settings' },
   ];
-  const isNavItemActive = (to: string) => {
-    if (to === '/admin' || to === '/admin/sellers') return location.pathname === to;
-    return location.pathname === to || location.pathname.startsWith(`${to}/`);
-  };
   const handleLogout = async () => {
     setUserRole(null);
     await logout();
@@ -57,7 +53,7 @@ export default function AdminLayout() {
 
       <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
         {navItems.map(item => {
-          const active = isNavItemActive(item.to);
+          const active = location.pathname === item.to || (item.to !== '/admin' && location.pathname.startsWith(item.to));
           return (
             <Link
               key={item.to}
@@ -109,8 +105,8 @@ export default function AdminLayout() {
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex-1">
-            <h1 className="font-semibold text-sm font-display text-secondary-foreground hidden sm:block">
-              {navItems.find(i => isNavItemActive(i.to))?.label || t('Admin Dashboard')}
+            <h1 className="font-semibold text-sm font-display text-foreground hidden sm:block">
+              {navItems.find(i => i.to === location.pathname || (i.to !== '/admin' && location.pathname.startsWith(i.to)))?.label || 'Admin Dashboard'}
             </h1>
             <p className="hidden text-[10px] text-muted-foreground sm:block">{t('NovaMarket operations')}</p>
           </div>
@@ -140,7 +136,7 @@ export default function AdminLayout() {
             </button>
             <div className="flex items-center gap-2 pl-2 ml-1 border-l border-border">
               <div className="w-7 h-7 rounded-full bg-[#0077B6] flex items-center justify-center text-white text-sm font-bold">A</div>
-              <span className="hidden sm:block text-sm font-medium text-secondary-foreground">Admin</span>
+              <span className="hidden sm:block text-sm font-medium text-foreground">Admin</span>
             </div>
           </div>
         </header>

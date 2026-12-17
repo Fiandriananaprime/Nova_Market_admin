@@ -1,20 +1,42 @@
-import { createBrowserRouter, Navigate } from "react-router";
-import { ProtectedRoute } from "./routes/ProtectedRoute";
+import { createBrowserRouter } from 'react-router';
+import { ProtectedRoute } from './routes/ProtectedRoute';
 
-import { adminRoutes } from "./routes/admin.route";
+import { publicRoutes } from './routes/public.route';
+import { buyerRoutes } from './routes/buyer.route';
+import { sellerRoutes } from './routes/seller.route';
+import { adminRoutes } from './routes/admin.route';
 
-import NotFound from "./pages/NotFound";
-import Login from "./pages/Login";
+const NotFound = () => {
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[50vh] text-center p-8">
+      <div className="text-6xl font-bold font-display text-[var(--border)] mb-3">404</div>
+      <h2 className="text-2xl font-bold font-display text-[var(--foreground)] mb-2">Page not found</h2>
+      <p className="text-[var(--muted-foreground)] mb-5">The page you're looking for doesn't exist.</p>
+      <a href="/" className="text-[#0077B6] hover:underline font-medium">← Go home</a>
+    </div>
+  );
+}
 
 export const createAppRouter = () => {
   return createBrowserRouter([
+    ...publicRoutes,
     {
-      path: "/login",
-      element: <Navigate to="/" replace />,
+      element: (
+        <ProtectedRoute
+          requiredRole="buyer"
+          redirectTo="/login"
+        />
+      ),
+      children: [buyerRoutes],
     },
     {
-      path: "/",
-      Component: Login,
+      element: (
+        <ProtectedRoute
+          requiredRole="seller"
+          redirectTo="/login"
+        />
+      ),
+      children: [sellerRoutes],
     },
     {
       element: (
@@ -25,10 +47,7 @@ export const createAppRouter = () => {
       ),
       children: [adminRoutes],
     },
-    {
-      path: "*",
-      element: <NotFound prop="page" />,
-    },
+    { path: '*', Component: NotFound },
   ]);
 };
 

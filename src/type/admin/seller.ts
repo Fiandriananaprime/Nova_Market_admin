@@ -1,5 +1,4 @@
 import { PaginationMeta } from "../catalog/product";
-import { OrderStatus } from "../order/order";
 export type SellerApplicationStatus = 'pending' | 'approved' | 'rejected';
 
 export interface SellerApplication {
