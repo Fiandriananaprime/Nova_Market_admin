@@ -13,7 +13,7 @@ const documentTypes: Array<{ value: SellerDocumentType; label: string }> = [
   { value: "tax_document", label: "Tax document" },
   { value: "bank_account", label: "Bank account document" },
 ];
-export default function RegisterSeller() {
+export default function RegisterSeller({ onBack }: { onBack?: () => void }) {
   const navigate = useNavigate();
   const { t } = useApp();
   const { toast } = useToast();
@@ -99,6 +99,7 @@ export default function RegisterSeller() {
           {error && <p className="text-sm text-red-500">{error}</p>}
           <Button type="submit" className="w-full" size="lg" loading={loading}>{t("Submit application", "Soumettre la candidature")}</Button>
         </form>
+        {onBack && <button type="button" onClick={onBack} className="mt-4 w-full text-sm text-muted-foreground hover:text-foreground">← {t("Back", "Retour")}</button>}
       </div>
     </div>
   );
