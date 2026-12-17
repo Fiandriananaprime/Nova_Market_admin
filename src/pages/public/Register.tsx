@@ -4,7 +4,7 @@ import { ShoppingBag, User, Mail, Lock, Building2, ChevronRight } from 'lucide-r
 import { Button, Input } from '../../components/ui';
 import { useApp } from '../../contexts/AppContext';
 import RegisterSeller from './RegisterSeller';
-import { RegisterRequest, AuthResponse } from '../../type/auth';
+import { RegisterRequest } from '../../type/auth';
 import { register } from '../../api/auth.api';
 import { getApiErrorMessage } from '../../api/errorMessage';
 import { useToast } from '../../contexts/ToastContext';
@@ -44,13 +44,10 @@ export default function Register() {
     setLoading(true);
 
     try {
-      const data: AuthResponse = await register(form);
-      localStorage.setItem('accessToken', data.tokens.accessToken);
-      localStorage.setItem('refreshToken', data.tokens.refreshToken);
-      localStorage.setItem('user', JSON.stringify(data.user));
-      setUserRole(data.user.role);
-      toast('Compte créé avec succès.');
-      navigate('/shop');
+      const data = await register(form);
+      setUserRole(data.role);
+      toast('Compte créé. Vérifiez votre adresse email avant de vous connecter.');
+      navigate('/login');
     } catch (error) {
       console.error('Error registering user:', error);
       const message = getApiErrorMessage(error, 'Impossible de créer le compte. Vérifiez vos informations.');
