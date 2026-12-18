@@ -18,6 +18,7 @@ import {
 import type { Promotion } from '@/type/admin/payment';
 import type { Product } from '@/type/catalog/product';
 import { getProductById } from '@/api/admin/product.public.api';
+import { StorageImage } from '@/components/ui/StorageImage';
 import type { PaginationMeta } from '@/type/catalog/product';
 
 type PromotionStatus = 'active' | 'scheduled' | 'inactive' | 'expired';
@@ -377,7 +378,7 @@ export default function SellerPromotions() {
                 key={product.id}
                 className="flex items-center gap-3 border border-border rounded-lg p-3"
               >
-                <img
+                <StorageImage
                   src={product.image}
                   alt={product.name}
                   className="w-14 h-14 rounded-lg object-cover bg-muted"

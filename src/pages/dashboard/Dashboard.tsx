@@ -36,6 +36,7 @@ interface RecentOrder {
 export default function AdminDashboard() {
   const [dashBoardData, setDashBoardData]= useState<DashData>();
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
 
@@ -152,6 +153,15 @@ export default function AdminDashboard() {
         });
       } catch (error) {
         console.error('Error fetching dashboard stats:', error);
+        const notImplemented = isAxiosError(error) && (
+          error.response?.status === 501 ||
+          error.response?.data?.error?.code === 'NOT_IMPLEMENTED'
+        );
+        if (notImplemented) {
+          setUnavailable(true);
+          setFetchError(null);
+          return;
+        }
         const message = isAxiosError(error) && error.response?.status === 403
           ? 'Your account is not authorized to view the admin dashboard.'
           : getApiErrorMessage(error, 'Unable to load dashboard data. Please try again.');
@@ -162,6 +172,14 @@ export default function AdminDashboard() {
 
     fetchDashboardStats();
   }, []);
+
+  if (unavailable) {
+    return (
+      <div role="status" className="rounded-xl border border-border bg-card p-6 text-sm text-secondary-foreground">
+        Cette section n’est pas disponible : l’API du tableau de bord n’est pas encore implémentée (HTTP 501).
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -197,11 +215,11 @@ export default function AdminDashboard() {
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard title={t("Total Revenue")} value={formatMillionAr(dashBoardData?.metrics?.totalRevenue ?? 0)} change={14.2} icon={<DollarSign className="w-5 h-5" />} color="#0077B6" />
-        <StatCard title={t("Total Orders")} value={dashBoardData?.metrics?.totalOrders ?? 0} change={9.3} icon={<ShoppingCart className="w-5 h-5" />} color="#5ABCB9" />
-        <StatCard title={t("Buyers")} value={dashBoardData?.metrics?.totalBuyers ?? 0} change={11.8} icon={<Users className="w-5 h-5" />} color="#0077B6" />
-        <StatCard title={t("Sellers")} value={dashBoardData?.metrics?.totalSellers ?? 0} change={6.4} icon={<Store className="w-5 h-5" />} color="#5ABCB9" />
-        <StatCard title={t("Products")} value={dashBoardData?.metrics?.totalProducts ?? 0} change={7.1} icon={<Package className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Total Revenue")} value={formatMillionAr(dashBoardData?.metrics?.totalRevenue ?? 0)} icon={<DollarSign className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Total Orders")} value={dashBoardData?.metrics?.totalOrders ?? 0} icon={<ShoppingCart className="w-5 h-5" />} color="#5ABCB9" />
+        <StatCard title={t("Buyers")} value={dashBoardData?.metrics?.totalBuyers ?? 0} icon={<Users className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Sellers")} value={dashBoardData?.metrics?.totalSellers ?? 0} icon={<Store className="w-5 h-5" />} color="#5ABCB9" />
+        <StatCard title={t("Products")} value={dashBoardData?.metrics?.totalProducts ?? 0} icon={<Package className="w-5 h-5" />} color="#0077B6" />
       </div>
 
       {/* Charts */}

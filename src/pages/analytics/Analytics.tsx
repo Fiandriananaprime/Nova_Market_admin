@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { isAxiosError } from "axios";
 import {
   BarChart,
   Bar,
@@ -51,6 +52,7 @@ const categoryColors = [
 export default function Analytics() {
   const [data, setData] = useState<AnalyticsResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [unavailable, setUnavailable] = useState(false);
 
   const [period, setPeriod] =
     useState<AnalyticsPeriod>("30d");
@@ -83,13 +85,21 @@ export default function Analytics() {
 
         setData(response);
       } catch (error) {
-        toast(
-          getApiErrorMessage(
-            error,
-            "Error while fetching analytics"
-          ),
-          "error"
+        const notImplemented = isAxiosError(error) && (
+          error.response?.status === 501 ||
+          error.response?.data?.error?.code === "NOT_IMPLEMENTED"
         );
+        if (notImplemented) {
+          setUnavailable(true);
+        } else {
+          toast(
+            getApiErrorMessage(
+              error,
+              "Error while fetching analytics"
+            ),
+            "error"
+          );
+        }
       } finally {
         setLoading(false);
       }
@@ -115,6 +125,14 @@ export default function Analytics() {
         <div className="text-sm text-muted-foreground">
           {t("Loading analytics...")}
         </div>
+      </div>
+    );
+  }
+
+  if (unavailable) {
+    return (
+      <div role="status" className="rounded-xl border border-border bg-card p-6 text-sm text-secondary-foreground">
+        {t("Cette section n’est pas encore disponible.")}
       </div>
     );
   }

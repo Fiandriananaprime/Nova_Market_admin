@@ -1,4 +1,5 @@
 import { Product, productStatus } from "@/type/catalog/product";
+import { StorageImage } from "@/components/ui/StorageImage";
 import { Badge, Rating } from "@/components/ui";
 import { formatPrice } from "@/hook/format";
 import { useNavigate } from "react-router";
@@ -53,7 +54,7 @@ const StoreProductCard = ({ product }: { product: Product }) => {
     >
       {/* Image */}
       <div className="relative overflow-hidden bg-secondary">
-        <img
+        <StorageImage
           src={product.image}
           alt={product.name}
           className="

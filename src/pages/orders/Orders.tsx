@@ -199,10 +199,10 @@ const AdminOrdersList = () => {
     <div className="space-y-6">
       {/* Cards de statistiques */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard title={t("Total Orders")} value={counts.all} change={12.5} icon={<ShoppingBag className="w-5 h-5" />} color="#0077B6" />
-        <StatCard title={t("Pending")} value={counts.pending} change={-2.4} icon={<Clock className="w-5 h-5" />} color="#F59E0B" />
-        <StatCard title={t("Delivered")} value={counts.delivered} change={8.1} icon={<CheckCircle2 className="w-5 h-5" />} color="#10B981" />
-        <StatCard title={t("Total Volume")} value={formatMillionAr(counts.totalPrice)} change={15.3} icon={<DollarSign className="w-5 h-5" />} color="#8B5CF6" />
+        <StatCard title={t("Total Orders")} value={counts.all} icon={<ShoppingBag className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Pending")} value={counts.pending} icon={<Clock className="w-5 h-5" />} color="#F59E0B" />
+        <StatCard title={t("Delivered")} value={counts.delivered} icon={<CheckCircle2 className="w-5 h-5" />} color="#10B981" />
+        <StatCard title={t("Total Volume")} value={formatMillionAr(counts.totalPrice)} icon={<DollarSign className="w-5 h-5" />} color="#8B5CF6" />
       </div>
 
       {/* Control bar + TableCard */}

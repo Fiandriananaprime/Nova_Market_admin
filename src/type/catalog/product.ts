@@ -1,6 +1,6 @@
-export interface ProductSpecs {
-  [key: string]: string;
-}
+import type { ProductImage, ProductSpecs, ProductVariant as SharedProductVariant } from "@Fiandriananaprime/nova_api_type/products";
+
+export type { ProductImage, ProductSpecs };
 export type RatingCount = {
   all: number;
   "1": number;
@@ -12,10 +12,7 @@ export type RatingCount = {
 
 export type productStatus = 'draft' | 'active' | 'inactive' | 'pending' | 'approved' | 'rejected';
 export type productStatusDto = 'pending' | 'approved' | 'rejected';
-export interface ProductVariant {
-  name?: string;
-  values?: string[];
-}
+export type ProductVariant = Required<Pick<SharedProductVariant, "name" | "values">>;
 
 export interface Product {
   id: string;
@@ -33,7 +30,7 @@ export interface Product {
   categoryId: string;
   categoryName:string;
   image: string;
-  images: string[];
+  images: ProductImage[];
   stock: number;
   sku: string;
   tags: string[];

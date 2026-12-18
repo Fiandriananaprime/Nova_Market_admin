@@ -28,6 +28,7 @@ import { useToast } from '@/contexts/ToastContext';
 import { getApiErrorMessage } from '@/api/errorMessage';
 import NotFound from '@/pages/NotFound';
 import { Badge, PaymentBadge } from '@/components/ui';
+import { StorageImage } from '@/components/ui/StorageImage';
 
 type Tab = 'summary' | 'tracking';
 
@@ -272,7 +273,7 @@ export default function OrderReceipt() {
                         onClick={(e) => e.stopPropagation()}
                         className="group flex items-center gap-3"
                       >
-                        <img
+                        <StorageImage
                           src={item.image}
                           alt={item.productName}
                           className="h-12 w-12 shrink-0 rounded-lg border border-border object-cover"

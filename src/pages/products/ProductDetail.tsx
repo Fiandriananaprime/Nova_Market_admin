@@ -14,7 +14,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
-import {  Product } from '@/type/catalog/product';
+import { Product, type ProductImage } from '@/type/catalog/product';
+import { StorageImage } from '@/components/ui/StorageImage';
 import { Review, Store } from '@/type/catalog/store';
 import { StatusBadge } from '../../components/ui';
 import { formatPrice } from '@/hook/format';
@@ -50,11 +51,11 @@ export default function ProductDetails({
   canGoNext = false,
 }: ProductDetailsProps) {
   const { t } = useTranslation();
-  const images =
+  const images: ProductImage[] =
     product.images?.length > 0
       ? product.images
       : product.image
-        ? [product.image]
+        ? [{ path: product.image, isDefault: true }]
         : [];
 
   const [selectedImage, setSelectedImage] = useState(0);
@@ -150,8 +151,8 @@ export default function ProductDetails({
             <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-muted">
               {images.length > 0 ? (
                 <>
-                  <img
-                    src={images[selectedImage]}
+                  <StorageImage
+                    src={images[selectedImage]?.path}
                     alt={product.name}
                     className="h-full w-full object-contain"
                   />
@@ -186,7 +187,7 @@ export default function ProductDetails({
               <div className="mt-3 flex gap-2 overflow-x-auto">
                 {images.map((image, index) => (
                   <button
-                    key={image + index}
+                    key={`${image.path}-${index}`}
                     onClick={() => setSelectedImage(index)}
                     className={`h-18 w-18 shrink-0 overflow-hidden rounded-lg border-2 bg-muted ${
                       selectedImage === index
@@ -194,8 +195,8 @@ export default function ProductDetails({
                         : 'border-border'
                     }`}
                   >
-                    <img
-                      src={image}
+                    <StorageImage
+                      src={image.path}
                       alt={`${product.name} ${index + 1}`}
                       className="h-full w-full object-cover"
                     />
