@@ -64,7 +64,7 @@ const ProductAbout = () => {
     navigate(`/admin/products/${productId}${query}`);
   };
 
-  const handleStatusChange = async (status: 'approved' | 'rejected') => {
+  const handleStatusChange = async (status: Product['status']) => {
     if (!product) return;
 
     try {
@@ -79,7 +79,9 @@ const ProductAbout = () => {
           `Product ${status}.`,
           status === 'approved'
             ? 'Produit approuvé.'
-            : 'Produit rejeté.',
+            : status === 'rejected'
+              ? 'Produit rejeté.'
+              : 'Produit désactivé.',
         ),
         'success',
       );
@@ -102,7 +104,7 @@ const ProductAbout = () => {
         const productData = await getProductById(id);
         setProduct(productData);
 
-        const sellerData = await getSellerById(productData.storeId);
+        const sellerData = await getSellerById(productData.sellerId);
         setSeller(sellerData);
 
         const reviewsData = await getProductReviews(id);
@@ -147,6 +149,7 @@ const ProductAbout = () => {
       reviews={reviews}
       onBack={() => navigate(-1)}
       onApprove={() => handleStatusChange('approved')}
+      onDisable={() => handleStatusChange('inactive')}
       onReject={() => handleStatusChange('rejected')}
       onPrevious={() => previousProductId && navigateToProduct(previousProductId)}
       onNext={() => nextProductId && navigateToProduct(nextProductId)}

@@ -1,9 +1,10 @@
 import React from 'react';
 
-interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'accent';
-  size?: 'xs' | 'sm' | 'md' | 'lg';
-  loading?: boolean;
+interface ButtonProps
+  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+  variant?: 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger' | 'accent';
+  size?: 'xs' | 'sm' | 'md' | 'lg';
+  loading?: boolean;
 }
 
 export function Button({
@@ -24,7 +25,7 @@ export function Button({
     outline: 'border border-border bg-transparent text-secondary-foreground hover:bg-secondary',
     ghost: 'bg-transparent text-secondary-foreground hover:bg-secondary',
     danger: 'bg-red-600 text-white hover:bg-red-700',
-    accent: 'bg-accent text-accent-foreground hover:brightness-95',
+    accent: 'bg-accent text-white hover:bg-[#4aa8a5]',
   };
 
   const sizes = {

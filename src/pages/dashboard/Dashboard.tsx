@@ -6,24 +6,24 @@ import { DollarSign, ShoppingCart, Users, Store, Package, AlertCircle } from 'lu
 
 import { StatCard, StatusBadge, Badge, BarStat, LineStat } from '../../components/ui';
 import  TableCard, { Column }  from '@/components/Stats/TableCard';
-import { AdminDashboardRevenuePoint, AdminMetrics} from '@/type/admin/dashboard';
+import { AdminMetrics, AdminRevenue} from '@/type/admin/dashboard';
 import { OrderResponse } from '@/type/order/order';
-import { SellerApplicationListResponse, TopSeller } from '@/type/admin/seller';
+import { SellerApplicationResponse, TopSeller } from '@/type/admin/seller';
 
 import { getOrder } from '@/api/admin/order.api';
 import { getSellerApplications } from '@/api/admin/sellerApplication';
 import { getTopSeller, getDashboardStats } from '@/api/admin/dashboard.api';
 
-import { formatDate, formatMillionAr } from '@/hook/format';
+import {  formatMillionAr } from '@/hook/format';
 import { useToast } from '@/contexts/ToastContext';
 import { getApiErrorMessage } from '@/api/errorMessage';
 import { useTranslation } from 'react-i18next';
 
 type DashData = {
   metrics: AdminMetrics,
-  revenueSeries: AdminDashboardRevenuePoint[],
+  revenueSeries: AdminRevenue[],
   recentOrder: OrderResponse["data"],
-  sellerApplications: SellerApplicationListResponse,
+  sellerApplications: SellerApplicationResponse,
   topSellers: TopSeller[],
 }
 interface RecentOrder {
@@ -36,6 +36,7 @@ interface RecentOrder {
 export default function AdminDashboard() {
   const [dashBoardData, setDashBoardData]= useState<DashData>();
   const [fetchError, setFetchError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
   const { toast } = useToast();
   const { t } = useTranslation();
 
@@ -136,21 +137,31 @@ export default function AdminDashboard() {
           getSellerApplications({ page: 1, limit: 3, status: 'pending' }),
           getTopSeller(),
         ]);
+
         
         const { metrics, revenueSeries } = dashboard;
         const { data: recentOrder } = orders;
-        const { data: sellerApplicationsData, meta: sellerApplicationsMeta, counts: sellerApplicationsCounts } = sellerApplications;
+        const { data: sellerApplicationsData, meta: sellerApplicationsMeta } = sellerApplications;
         const { data: topSellers } = topSellerResponse;
 
         setDashBoardData({
           metrics,
           revenueSeries,
           recentOrder,
-          sellerApplications: { data: sellerApplicationsData, meta: sellerApplicationsMeta, counts: sellerApplicationsCounts },
+          sellerApplications: { data: sellerApplicationsData, meta: sellerApplicationsMeta },
           topSellers,
         });
       } catch (error) {
         console.error('Error fetching dashboard stats:', error);
+        const notImplemented = isAxiosError(error) && (
+          error.response?.status === 501 ||
+          error.response?.data?.error?.code === 'NOT_IMPLEMENTED'
+        );
+        if (notImplemented) {
+          setUnavailable(true);
+          setFetchError(null);
+          return;
+        }
         const message = isAxiosError(error) && error.response?.status === 403
           ? 'Your account is not authorized to view the admin dashboard.'
           : getApiErrorMessage(error, 'Unable to load dashboard data. Please try again.');
@@ -161,6 +172,14 @@ export default function AdminDashboard() {
 
     fetchDashboardStats();
   }, []);
+
+  if (unavailable) {
+    return (
+      <div role="status" className="rounded-xl border border-border bg-card p-6 text-sm text-secondary-foreground">
+        Cette section n’est pas disponible : l’API du tableau de bord n’est pas encore implémentée (HTTP 501).
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -196,17 +215,17 @@ export default function AdminDashboard() {
 
       {/* Metrics */}
       <div className="grid grid-cols-2 lg:grid-cols-5 gap-4">
-        <StatCard title={t("Total Revenue")} value={formatMillionAr(dashBoardData?.metrics?.totalRevenue ?? 0)} change={14.2} icon={<DollarSign className="w-5 h-5" />} color="#0077B6" />
-        <StatCard title={t("Total Orders")} value={dashBoardData?.metrics?.totalOrders ?? 0} change={9.3} icon={<ShoppingCart className="w-5 h-5" />} color="#5ABCB9" />
-        <StatCard title={t("Buyers")} value={dashBoardData?.metrics?.totalBuyers ?? 0} change={11.8} icon={<Users className="w-5 h-5" />} color="#0077B6" />
-        <StatCard title={t("Sellers")} value={dashBoardData?.metrics?.totalSellers ?? 0} change={6.4} icon={<Store className="w-5 h-5" />} color="#5ABCB9" />
-        <StatCard title={t("Products")} value={dashBoardData?.metrics?.totalProducts ?? 0} change={7.1} icon={<Package className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Total Revenue")} value={formatMillionAr(dashBoardData?.metrics?.totalRevenue ?? 0)} icon={<DollarSign className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Total Orders")} value={dashBoardData?.metrics?.totalOrders ?? 0} icon={<ShoppingCart className="w-5 h-5" />} color="#5ABCB9" />
+        <StatCard title={t("Buyers")} value={dashBoardData?.metrics?.totalBuyers ?? 0} icon={<Users className="w-5 h-5" />} color="#0077B6" />
+        <StatCard title={t("Sellers")} value={dashBoardData?.metrics?.totalSellers ?? 0} icon={<Store className="w-5 h-5" />} color="#5ABCB9" />
+        <StatCard title={t("Products")} value={dashBoardData?.metrics?.totalProducts ?? 0} icon={<Package className="w-5 h-5" />} color="#0077B6" />
       </div>
 
       {/* Charts */}
       <div className="grid lg:grid-cols-2 gap-5">
-        <BarStat title={t("MarketPlace Revenue")} data={dashBoardData?.revenueSeries} xAxisKey="day" />
-        <LineStat title={t("User Growth")} data={dashBoardData?.revenueSeries} xAxisKey="day" />
+        <BarStat title={t("MarketPlace Revenue")} data={dashBoardData?.revenueSeries} />
+        <LineStat title={t("User Growth")} data={dashBoardData?.revenueSeries} />
       </div>
 
       {/* Tables grid */}
@@ -230,11 +249,11 @@ export default function AdminDashboard() {
             {dashBoardData?.sellerApplications.data.map(app => (
               <div key={app.id} className="px-5 py-4 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-xl bg-primary/10 flex items-center justify-center text-primary font-bold text-sm flex-shrink-0">
-                  {(app.store?.name ?? t("Unnamed business"))[0]}
+                  {app.businessName[0]}
                 </div>
                 <div className="flex-1 min-w-0">
-                  <div className="font-medium text-sm text-secondary-foreground truncate">{app.store?.name ?? t("Unnamed business")}</div>
-                  <div className="text-xs text-muted-foreground">{app.store?.location ?? t("Location unavailable")} · {app.store?.businessType ?? t("Business type unavailable")} · {app.submittedAt ? formatDate(app.submittedAt) : t("Date unavailable")}</div>
+                  <div className="font-medium text-sm text-secondary-foreground truncate">{app.businessName}</div>
+                  <div className="text-xs text-muted-foreground">{app.owner} · {app.category} · {app.date}</div>
                 </div>
                 <Link to="/admin/sellers/applications" className="text-xs text-primary hover:underline flex-shrink-0">Review</Link>
               </div>

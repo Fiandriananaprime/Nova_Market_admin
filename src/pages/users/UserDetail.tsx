@@ -103,8 +103,6 @@ export default function UserDetails() {
     );
   }
 
-  const fullName = `${user.firstName} ${user.lastName}`.trim();
-
   return (
     <div className="space-y-5">
 
@@ -127,7 +125,7 @@ export default function UserDetails() {
             {user.avatarUrl ? (
               <img
                 src={user.avatarUrl}
-                alt={fullName}
+                alt={user.name}
                 className="w-16 h-16 rounded-full object-cover"
               />
             ) : (
@@ -147,7 +145,7 @@ export default function UserDetails() {
 
             <div>
               <h1 className="text-xl font-bold font-display text-secondary-foreground">
-                {fullName}
+                {user.name}
               </h1>
 
               <p className="text-sm text-muted-foreground">
@@ -260,23 +258,21 @@ export default function UserDetails() {
 
           <div className="p-5 space-y-5">
 
-            {user.role === 'buyer' && (
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
-                  <ShoppingBag className="w-5 h-5 text-primary" />
-                </div>
-
-                <div>
-                  <p className="text-xs text-muted-foreground">
-                    {t("Orders")}
-                  </p>
-
-                  <p className="font-semibold text-secondary-foreground">
-                    {user.ordersCount ?? 0}
-                  </p>
-                </div>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
+                <ShoppingBag className="w-5 h-5 text-primary" />
               </div>
-            )}
+
+              <div>
+                <p className="text-xs text-muted-foreground">
+                  {t("Orders")}
+                </p>
+
+                <p className="font-semibold text-secondary-foreground">
+                  {user.ordersCount}
+                </p>
+              </div>
+            </div>
 
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-lg bg-secondary flex items-center justify-center">
@@ -289,7 +285,7 @@ export default function UserDetails() {
                 </p>
 
                 <p className="font-semibold text-secondary-foreground">
-                  {formatDate(user.createdAt)}
+                  {formatDate(user.joinedAt)}
                 </p>
               </div>
             </div>
@@ -304,7 +300,7 @@ export default function UserDetails() {
             <h2 className="font-semibold font-display text-secondary-foreground">Stores</h2>
           </div>
           <div className="divide-y divide-border">
-            {(user.stores ?? []).map((store) => (
+            {user.stores.map((store) => (
               <Link
                 key={store.id}
                 to={`/admin/stores/${store.id}`}
@@ -338,7 +334,7 @@ export default function UserDetails() {
           </h2>
         </div>
 
-        {user.addresses?.length ? (
+        {user.addresses?.length > 0 ? (
           <div className="divide-y divide-border">
             {user.addresses.map((address) => (
               <div
@@ -354,7 +350,7 @@ export default function UserDetails() {
                   <div>
                     <div className="flex items-center gap-2">
                       <p className="font-medium text-secondary-foreground">
-                        {address.label || address.recipientName}
+                        {address.label}
                       </p>
 
                       {address.isDefault && (
@@ -365,11 +361,11 @@ export default function UserDetails() {
                     </div>
 
                     <p className="text-sm text-muted-foreground mt-1">
-                      {[address.street, address.district].filter(Boolean).join(', ')}
+                      {address.fullAddress}
                     </p>
 
                     <p className="text-sm text-muted-foreground">
-                      {[address.city, address.region, address.postalCode].filter(Boolean).join(', ')}
+                      {address.city}
                     </p>
 
                     {address.phone && (

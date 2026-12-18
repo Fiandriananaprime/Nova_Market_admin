@@ -1,27 +1,44 @@
-import type { Address } from "./user";
-export type UserRole = "buyer" | "seller" | "admin";
-export type UserStatus = "active" | "suspended";
-export interface LoginRequest { identifier: string; password: string; remember: boolean; }
-export interface AuthUser {
-  id?: string; userId?: string; firstName: string; lastName: string; email: string | null;
-  phone?: string | null; role: UserRole; status: UserStatus;
-  avatarUrl?: string | null; emailVerified: boolean; phoneVerified: boolean;
-  createdAt?: string; updatedAt?: string; lastLoginAt?: string | null; addresses?: Address[];
+import { User } from './user';
+
+export type status = "pending" | "approved" | "rejected";
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+  remember: boolean;
 }
-export interface AuthRefreshResponse { user?: AuthUser; expiresAt?: string; }
-export interface CsrfToken { csrfToken: string; }
-export interface RegisterRequest { firstName: string; lastName: string; email: string; password: string; }
-export type SellerDocumentType = "identity" | "business_registration" | "tax_document" | "bank_account";
-export interface SellerApplicationDocument {
-  type: SellerDocumentType;
-  /** Firebase Storage object path under seller-kyc/{authenticated-user-id}/. */
-  fileUrl: string;
+
+export interface AuthTokens {
+    accessToken: string;
+    refreshToken: string;
+    expiresIn: number;
 }
-export interface RegisterSellerRequest {
-  store: {
-    name: string; location: string; businessType: "individual" | "company";
-    documents: SellerApplicationDocument[]; taxId?: string; registrationNumber?: string;
-  };
-  comments?: string;
+
+export interface AuthResponse {
+  tokens: AuthTokens;
+  user: User;
 }
-export interface RegisterSellerResponse { status: "pending" | "approved" | "rejected" | "not_submitted"; submittedAt?: string; }
+
+export interface RegisterRequest {
+    firstName: string;
+    lastName: string;
+    email: string;
+    password: string;
+}
+
+export interface RegisterSellerRequest extends RegisterRequest {
+   businessName: string;
+   phone: string;
+   location: string;
+}
+
+export interface RegisterSellerResponse {
+    id: string;
+    businessName: string;
+    owner: string;
+    email: string;
+    phone: string;
+    location: string;
+    date: string;
+    status: status;
+}

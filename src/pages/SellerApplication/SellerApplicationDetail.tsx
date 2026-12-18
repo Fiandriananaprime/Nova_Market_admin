@@ -5,7 +5,10 @@ import {
   Building2,
   Calendar,
   Check,
+  Mail,
   MapPin,
+  Phone,
+  User,
   X,
 } from 'lucide-react';
 import { Button } from '@/components/ui';
@@ -75,7 +78,7 @@ const SellerApplicationDetails = () => {
 
       const updatedApplication =
         await updateSellerApplicationStatus(id, {
-          action: decision === 'approve' ? 'approved' : 'rejected',
+          action: decision,
           reason: reason.trim() || undefined,
         });
 
@@ -192,32 +195,50 @@ const SellerApplicationDetails = () => {
 
               <div>
                 <h2 className="text-xl font-semibold text-secondary-foreground">
-                  {application.store?.name ?? t("Unnamed business")}
+                  {application.businessName}
                 </h2>
 
                 <p className="text-sm text-muted-foreground">
-                  {application.store?.businessType ?? t("Business type unavailable")}
+                  {application.category}
                 </p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <InfoItem
+                icon={<User />}
+                label={t("Owner")}
+                value={application.owner}
+              />
+
+              <InfoItem
                 icon={<Building2 />}
                 label={t("Business name")}
-                value={application.store?.name ?? t("Unnamed business")}
+                value={application.businessName}
+              />
+
+              <InfoItem
+                icon={<Mail />}
+                label="Email"
+                value={application.email}
+              />
+
+              <InfoItem
+                icon={<Phone />}
+                label={t("Phone")}
+                value={application.phone}
               />
 
               <InfoItem
                 icon={<MapPin />}
                 label={t("Location")}
-                value={application.store?.location ?? t("Location unavailable")}
+                value={application.location}
               />
 
               <InfoItem
                 icon={<Building2 />}
-                label={t("Business type")}
-                value={application.store?.businessType ?? t("Business type unavailable")}
+                label={t("Category")}
+                value={application.category}
               />
             </div>
           </Section>
@@ -231,7 +252,7 @@ const SellerApplicationDetails = () => {
               <InfoItem
                 icon={<Calendar />}
                 label={t("Application date")}
-                value={application.submittedAt ? formatDate(application.submittedAt) : t("Date unavailable")}
+                value={formatDate(application.date)}
               />
 
               <InfoItem
@@ -241,9 +262,15 @@ const SellerApplicationDetails = () => {
               />
 
               <InfoItem
+                icon={<User />}
+                label={t("Applicant")}
+                value={application.owner}
+              />
+
+              <InfoItem
                 icon={<Building2 />}
-                label={t("Applicant ID")}
-                value={application.applicantUserId}
+                label={t("Business")}
+                value={application.businessName}
               />
             </div>
           </Section>

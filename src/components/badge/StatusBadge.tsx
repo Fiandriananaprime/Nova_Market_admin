@@ -4,7 +4,6 @@ const statusConfig: Record<string, { label: string; variant: BadgeProps['variant
   pending: { label: 'Pending', variant: 'warning' },
   processing: { label: 'Processing', variant: 'info' },
   confirmed: { label: 'Confirmed', variant: 'info' },
-  out_of_delivery: { label: 'Out for delivery', variant: 'default' },
   preparing: { label: 'Preparing', variant: 'info' },
   shipped: { label: 'Shipped', variant: 'default' },
   delivered: { label: 'Delivered', variant: 'success' },

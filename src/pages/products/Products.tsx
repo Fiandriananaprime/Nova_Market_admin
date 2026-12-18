@@ -109,15 +109,15 @@ export default function AdminProducts() {
       ),
     },
     {
-      key: 'storeName',
+      key: 'sellerName',
       header: t("SELLER"),
       render: (p) => (
         <Link
           className="text-muted-foreground hover:underline"
-          to={`/admin/stores/${p.storeId}`}
+          to={`/admin/seller/${p.sellerId}`}
           onClick={(e) => e.stopPropagation()}
         >
-          {p.storeName || t('Unknown seller')}
+          {p.sellerName || t('Unknown seller')}
         </Link>
       ),
     },
@@ -146,10 +146,7 @@ export default function AdminProducts() {
     {
       key: 'status',
       header: filterHeader(t("STATUS")),
-      render: (p) => {
-        const status = p.moderationStatus ?? p.status;
-        return status ? <StatusBadge status={status} /> : null;
-      },
+      render: (p) => <StatusBadge status={p.status} />,
     },
     {
       key: 'submittedAt',

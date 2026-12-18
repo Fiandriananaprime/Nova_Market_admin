@@ -2,24 +2,16 @@ export interface Store {
   id: string;
   userId: string;
   name: string;
-  slug?: string;
-  logoUrl: string | null;
-  coverUrl: string | null;
+  logo: string;
+  cover: string;
   verified: boolean;
   rating: number;
-  reviewsCount: number;
   productsCount: number;
-  location: string | null;
-  joinedYear: string;
+  productIds: string[];
+  location: string;
+  joinedYear: number;
   followersCount: number;
-  description: string | null;
-  isOpen?: boolean;
-  isFollowedByCurrentUser?: boolean;
-  contact?: {
-    phone?: string | null;
-    email?: string | null;
-    website?: string | null;
-  };
+  description: string;
 }
 
 

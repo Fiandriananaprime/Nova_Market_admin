@@ -1,7 +1,6 @@
 
 export type paymentMethod = 'mvola' | 'orange_money' | 'card' | 'cod';
 export type PaymentStatus = 'pending' | 'paid' | 'failed' | 'refunded';
-export type TransactionStatus = 'completed' | 'pending' | 'failed' | 'refunded';
 
 export interface Transaction {
     id: string,
@@ -11,7 +10,7 @@ export interface Transaction {
     amount: number,
     method: paymentMethod,
     commission: number,
-    status: TransactionStatus,
+    status: PaymentStatus,
     date: string
 }
 
@@ -30,8 +29,8 @@ export interface PaymentsSummary {
 
 export interface Promotion {
     id:string,
-    storeId:string,
-    storeName:string,
+    sellerId:string,
+    sellerName:string,
     name:string,
     type: PromotionType,
     discount:number,
@@ -39,13 +38,7 @@ export interface Promotion {
     productsCount: number,
     startDate:string,
     endDate:string,
-    status: PromotionStatus,
-    code?: string | null,
-    minimumOrderAmount?: number | null,
-    maximumDiscount?: number | null,
-    usageLimit?: number | null,
-    usedCount?: number,
-    isAutomatic?: boolean,
+    status: PromotionStatus
 }
 
 export type PromotionStatus = 'active' | 'scheduled' | 'inactive' | 'expired'

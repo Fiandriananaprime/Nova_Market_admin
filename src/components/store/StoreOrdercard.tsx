@@ -2,6 +2,7 @@ import { Eye, Package, Truck, CreditCard, User, Calendar } from "lucide-react";
 import { Order } from "@/type/order/order";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from 'react-router';
+import { CopyableText } from "@/components/ui";
 
 interface OrderCardProps {
   order: Order;
@@ -10,7 +11,9 @@ interface OrderCardProps {
 const statusStyles: Record<Order["status"], string> = {
   pending: "bg-yellow-100 text-yellow-700",
   confirmed: "bg-blue-100 text-blue-700",
-  out_of_delivery: "bg-indigo-100 text-indigo-700",
+  processing: "bg-purple-100 text-purple-700",
+  preparing: "bg-orange-100 text-orange-700",
+  shipped: "bg-indigo-100 text-indigo-700",
   delivered: "bg-green-100 text-green-700",
   cancelled: "bg-red-100 text-red-700",
 };
@@ -20,7 +23,6 @@ const paymentStatusStyles: Record<Order["paymentStatus"], string> = {
   paid: "bg-green-100 text-green-700",
   failed: "bg-red-100 text-red-700",
   refunded: "bg-gray-100 text-gray-700",
-  partially_refunded: "bg-gray-100 text-gray-700",
 };
 
 
@@ -30,7 +32,9 @@ export default function OrderCard({ order }: OrderCardProps) {
     const statusLabels: Record<Order["status"], string> = {
       pending: t("Pending"),
       confirmed: t("Confirmed"),
-      out_of_delivery: t("Out for delivery"),
+      processing: t("Processing"),
+      preparing: t("Preparing"),
+      shipped: t("Shipped"),
       delivered: t("Delivered"),
       cancelled: t("Cancelled"),
     };
@@ -40,7 +44,6 @@ export default function OrderCard({ order }: OrderCardProps) {
       paid: t("Paid"),
       failed: t("Failed"),
       refunded: t("Refunded"),
-      partially_refunded: t("Partially refunded"),
     };
     
     const deliveryLabels: Record<Order["deliveryMethod"], string> = {
@@ -178,9 +181,10 @@ export default function OrderCard({ order }: OrderCardProps) {
       {/* Footer */}
       <div className="mt-4 flex items-center justify-between border-t border-border pt-4">
         <div className="text-xs text-muted-foreground">
-          {order.tracking.length > 0 ? (
+          {order.tracking ? (
             <>
-              {t("Tracking updates")}: {order.tracking.length}
+              Tracking:{" "}
+              <CopyableText text={order.tracking} />
             </>
           ) : (
             t("No tracking number")

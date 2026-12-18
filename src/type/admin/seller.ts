@@ -1,20 +1,18 @@
+import { Store } from "../catalog/store";
 import { PaginationMeta } from "../catalog/product";
+import { OrderStatus } from "../order/order";
 export type SellerApplicationStatus = 'pending' | 'approved' | 'rejected';
 
 export interface SellerApplication {
   id: string;
-  applicantUserId: string;
+  businessName: string;
+  owner: string;
+  email: string;
+  phone: string;
+  location: string;
+  category: string;
+  date: string;
   status: SellerApplicationStatus;
-  submittedAt: string | null;
-  store?: {
-    name?: string | null;
-    location?: string | null;
-    businessType?: 'individual' | 'company' | null;
-    taxId?: string | null;
-    registrationNumber?: string | null;
-  };
-  comments?: string | null;
-  rejectionReason?: string | null;
 }
 
 export interface SellerApplicationResponse {
@@ -22,51 +20,19 @@ export interface SellerApplicationResponse {
   meta: PaginationMeta;
 }
 
-export interface SellerApplicationSummary {
-  id: string;
-  applicantUserId: string;
-  status: SellerApplicationStatus;
-  submittedAt: string | null;
-  store?: SellerApplication['store'];
-}
-
-export interface SellerApplicationListResponse {
-  data: SellerApplicationSummary[];
-  meta: PaginationMeta;
-  counts: {
-    all: number;
-    pending: number;
-    approved: number;
-    rejected: number;
-  };
-}
-
 export interface TopSeller {
   id: string;
   name: string;
-  location: string | null;
-  category: string | null;
-  logoUrl: string | null;
+  location: string;
+  category: string;
+  logoUrl: string;
   status: 'active' | 'suspended';
   revenue: number;
   ordersCount: number;
   rating: number;
 }
 
-export interface StoreAdmin {
-  id: string;
-  userId: string;
-  name: string;
-  logo: string | null;
-  cover: string | null;
-  verified: boolean;
-  rating: number;
-  productsCount: number;
-  productIds: string[];
-  location: string;
-  joinedYear: number;
-  followersCount: number;
-  description: string;
+export interface StoreAdmin extends Store {
   owner?: {
     id: string;
     name: string;

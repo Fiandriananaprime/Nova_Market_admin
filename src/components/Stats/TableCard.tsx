@@ -34,10 +34,10 @@ interface AdminTableCardProps<T> {
   const navigate = useNavigate();
   return (
     <div
-      className={`${headerOverflowVisible ? 'overflow-visible' : 'overflow-hidden'} rounded-2xl border border-border bg-card shadow-sm transition-shadow duration-200 hover:shadow-md ${className}`}
+      className={`bg-card border border-border rounded-xl overflow-visible ${className}`}
     >
       {/* Header */}
-      <div className="flex items-center justify-between border-b border-border px-5 py-4">
+      <div className="px-5 py-4 border-b border-border flex items-center justify-between">
         <h2 className="font-semibold font-display text-secondary-foreground">
           {title}
         </h2>
@@ -58,7 +58,7 @@ interface AdminTableCardProps<T> {
       <div className={headerOverflowVisible ? 'overflow-visible' : 'overflow-x-auto'}>
         <table className="w-full text-sm">
           <thead>
-            <tr className="border-b border-border bg-secondary/65">
+            <tr className="border-b border-border bg-secondary">
               {columns.map((column) => (
                 <th
                   key={column.key}
@@ -81,14 +81,7 @@ interface AdminTableCardProps<T> {
                   }
                 }}
                 key={rowKey(item, index)}
-                tabIndex={rowHref ? 0 : undefined}
-                onKeyDown={(event) => {
-                  if (rowHref && (event.key === 'Enter' || event.key === ' ')) {
-                    event.preventDefault();
-                    navigate(rowHref(item));
-                  }
-                }}
-                className={`transition-colors hover:bg-primary/[.035] focus-visible:bg-primary/[.04] focus-visible:outline-none ${rowHref ? 'cursor-pointer' : ''}`}
+                className={`hover:bg-secondary transition-colors ${rowHref ? 'cursor-pointer' : ''}`}
               >
                 {columns.map((column) => (
                   <td

@@ -1,4 +1,4 @@
-import { StoreAdmin } from "./admin/seller";
+import { Store } from "./catalog/store";
 
 export type UserRole = "admin" | "seller" | "buyer";
 
@@ -7,16 +7,9 @@ export type status = "active" | "suspended";
 export interface Address{
     id: string;
     label: string;
-    recipientName?: string;
-    street?: string;
-    district?: string;
+    fullAddress: string;
     city: string;
-    region?: string;
-    postalCode?: string | null;
-    phone?: string | null;
-    latitude?: number | null;
-    longitude?: number | null;
-    instructions?: string | null;
+    phone: string;
     isDefault: boolean;
 }
 
@@ -24,13 +17,14 @@ export interface User {
     id: string;
     firstName: string;
     lastName: string;
+    name: string;
     email: string;
-    phone?: string | null;
+    phone: string;
     role: UserRole;
     status: status;
-    avatarUrl?: string | null;
-    createdAt: string;
-    ordersCount?: number | null;
-    addresses?: Address[];
-    stores?: Array<Pick<StoreAdmin, "id" | "name" | "logo" | "location" | "productsCount">>;
+    avatarUrl?: string;
+    joinedAt: string;
+    ordersCount: number;
+    addresses: Address[];
+    stores: Store[];
 }

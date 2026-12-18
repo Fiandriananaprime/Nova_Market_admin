@@ -4,7 +4,6 @@ build/
 .cache/
 .env
 .vite/
-.github/prompts
 vite.config.*.timestamp-*
 *.tsbuildinfo
 *-debug.log*

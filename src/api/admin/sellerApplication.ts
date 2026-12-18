@@ -1,9 +1,5 @@
 import { api } from "../axios";
-import {
-  SellerApplication,
-  SellerApplicationListResponse,
-  SellerApplicationStatus,
-} from "@/type/admin/seller";
+import { SellerApplication, SellerApplicationResponse, SellerApplicationStatus } from "@/type/admin/seller";
 
 type SellerApplicationQueryParams = {
   page?: number;
@@ -13,10 +9,10 @@ type SellerApplicationQueryParams = {
 };
 
 type UpdateSellerApplicationStatusParams = {
-  action: 'approved' | 'rejected';
+  action: 'approve' | 'reject';
   reason?: string;
 };
-export const getSellerApplications = async (params: SellerApplicationQueryParams): Promise<SellerApplicationListResponse> => {
+export const getSellerApplications = async (params: SellerApplicationQueryParams): Promise<SellerApplicationResponse> => {
     const response = await api.get("/admin/sellers/applications", { params });
     return response.data;
 }

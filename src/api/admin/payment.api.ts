@@ -46,10 +46,9 @@ export const getPaymentsSummary = async ({
   return response.data;
 };
 
-export const refundTransaction = async (id: string, amount: number) => {
+export const refundTransaction = async (id: string) => {
   const response = await api.post<Transaction>(
-    `/admin/payments/transactions/${encodeURIComponent(id)}/refund`,
-    { amount },
+    `/admin/payments/transactions/${id}/refund`
   );
 
   return response.data;
@@ -59,12 +58,10 @@ export const getAdminPromotions = async ({
   page,
   limit,
   status,
-  search,
 }: {
   page?: number;
   limit?: number;
   status?: "active" | "scheduled" | "inactive" | "expired";
-  search?: string;
 }) => {
   const response = await api.get<{
     data: Promotion[];
@@ -74,20 +71,12 @@ export const getAdminPromotions = async ({
       page,
       limit,
       status,
-      search,
     },
   });
 
   return response.data;
 };
 
-export const updateAdminPromotionStatus = async (
-  id: string,
-  status: "active" | "inactive",
-): Promise<Promotion> => {
-  const response = await api.patch<Promotion>(
-    `/admin/promotions/${encodeURIComponent(id)}/status`,
-    { status },
-  );
-  return response.data;
+export const deleteAdminPromotion = async (id: string) => {
+  await api.delete(`/admin/promotions/${id}`);
 };

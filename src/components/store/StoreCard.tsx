@@ -20,7 +20,9 @@ interface StoreCardProps {
 const statusStyles: Record<OrderStatus, string> = {
     pending: 'bg-amber-500/10 text-amber-600',
     confirmed: 'bg-blue-500/10 text-blue-600',
-    out_of_delivery: 'bg-purple-500/10 text-purple-600',
+    processing: 'bg-indigo-500/10 text-indigo-600',
+    preparing: 'bg-orange-500/10 text-orange-600',
+    shipped: 'bg-purple-500/10 text-purple-600',
     delivered: 'bg-emerald-500/10 text-emerald-600',
     cancelled: 'bg-red-500/10 text-red-600',
 };
@@ -32,7 +34,9 @@ const StoreCard = ({ store }: StoreCardProps) => {
     const statusLabels: Record<OrderStatus, string> = {
         pending: t('Pending'),
         confirmed: t('Confirmed'),
-        out_of_delivery: t('Out for delivery'),
+        processing: t('Processing'),
+        preparing: t('Preparing'),
+        shipped: t('Shipped'),
         delivered: t('Delivered'),
         cancelled: t('Cancelled'),
     };

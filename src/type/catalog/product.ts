@@ -1,6 +1,6 @@
-export interface ProductSpecs {
-  [key: string]: string;
-}
+import type { ProductImage, ProductSpecs, ProductVariant as SharedProductVariant } from "@Fiandriananaprime/nova_api_type/products";
+
+export type { ProductImage, ProductSpecs };
 export type RatingCount = {
   all: number;
   "1": number;
@@ -10,53 +10,43 @@ export type RatingCount = {
   "5": number;
 };
 
-export type ProductStatus = 'active' | 'inactive';
-export type ProductModerationStatus = 'draft' | 'pending' | 'approved' | 'rejected';
-export type productStatus = ProductStatus | ProductModerationStatus;
+export type productStatus = 'draft' | 'active' | 'inactive' | 'pending' | 'approved' | 'rejected';
 export type productStatusDto = 'pending' | 'approved' | 'rejected';
-export interface ProductVariant {
-  name?: string;
-  values?: string[];
-}
-
-export interface ProductImage {
-  url: string;
-  isDefault?: boolean;
-}
+export type ProductVariant = Required<Pick<SharedProductVariant, "name" | "values">>;
 
 export interface Product {
   id: string;
   name: string;
-  brand?: string | null;
-  description?: string;
+  nameF?: string;
+  brand: string;
+  description: string;
   price: number;
-  rating?: number;
-  reviewsCount?: number;
-  storeId: string;
-  storeName?: string;
+  originalPrice: number;
+  discount?: number;
+  rating: number;
+  reviewsCount: number;
+  sellerId: string;
+  sellerName: string;
   categoryId: string;
-  categoryName?: string;
-  lowStockThreshold?: number;
-  images?: ProductImage[];
+  categoryName:string;
+  image: string;
+  images: ProductImage[];
   stock: number;
-  sku?: string;
-  tags?: string[];
-  specs?: ProductSpecs;
-  variants?: ProductVariant[];
-  status?: ProductStatus;
-  moderationStatus?: ProductModerationStatus;
-  createdAt?: string;
-  updatedAt?: string;
-  views?: number;
-  soldCount?: number;
-  wishlistCount?: number;
+  sku: string;
+  tags: string[];
+  specs: ProductSpecs;
+  variants: ProductVariant[];
+  weightGrams?: number;
+  dimensions?: string;
+  status: productStatus;
+  createdAt: string;
 }
 
 export interface PaginationMeta {
   page?: number;
   limit?: number;
-  total?: number;
-  totalPages?: number;
+  total: number;
+  totalPages: number;
 }
 
 export interface GetProductsResponse {
@@ -69,7 +59,7 @@ export interface GetProductsQueryParams {
   page?: number;
   limit?: number;
   category?: string;
-  storeId?: string;
+  sellerId?: string;
   minPrice?: number;
   maxPrice?: number;
   minRating?: number;

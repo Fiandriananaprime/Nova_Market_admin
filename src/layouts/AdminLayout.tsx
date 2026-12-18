@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router';
-import { LayoutDashboard, Users, Package, Grid3x3, ShoppingCart, CreditCard, Tag, Star, BarChart3, Settings, Bell, Menu, Sun, Moon, Globe, LogOut, UserCheck } from 'lucide-react';
+import { LayoutDashboard, Users, Package, Store, ShoppingCart, CreditCard, Tag, BarChart3, Settings, Bell, Menu, Sun, Moon, Globe, LogOut, UserCheck } from 'lucide-react';
 import { useTheme } from '../contexts/ThemeContext';
 import { useApp } from '../contexts/AppContext';
 import { logout } from '@/api/auth.api';
 import { useToast } from '../contexts/ToastContext';
 import Logo from '../assets/NovaLogo.png';
 import i18n from '../i18n';
+import { ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 
@@ -24,14 +25,17 @@ export default function AdminLayout() {
     { icon: <Users className="w-4.5 h-4.5" />, label: t("Users"), to: '/admin/users' },
     { icon: <UserCheck className="w-4.5 h-4.5" />, label: t("Seller Applications"), to: '/admin/sellers/applications' },
     { icon: <Package className="w-4.5 h-4.5" />, label: t("Products"), to: '/admin/products' },
-    { icon: <Grid3x3 className="w-4.5 h-4.5" />, label: t("Categories"), to: '/admin/categories' },
+    { icon: <Store className="w-4.5 h-4.5" />, label: t("Stores"), to: '/admin/sellers' },
     { icon: <ShoppingCart className="w-4.5 h-4.5" />, label: t("Orders"), to: '/admin/orders' },
     { icon: <CreditCard className="w-4.5 h-4.5" />, label: t("Payments"), to: '/admin/payments' },
     { icon: <Tag className="w-4.5 h-4.5" />, label: t("Promotions"), to: '/admin/promotions' },
-    { icon: <Star className="w-4.5 h-4.5" />, label: t("Reviews"), to: '/admin/reviews' },
     { icon: <BarChart3 className="w-4.5 h-4.5" />, label: t("Reports"), to: '/admin/reports' },
     { icon: <Settings className="w-4.5 h-4.5" />, label: t("Settings"), to: '/admin/settings' },
   ];
+  const isNavItemActive = (to: string) => {
+    if (to === '/admin' || to === '/admin/sellers') return location.pathname === to;
+    return location.pathname === to || location.pathname.startsWith(`${to}/`);
+  };
   const handleLogout = async () => {
     setUserRole(null);
     await logout();
@@ -53,7 +57,7 @@ export default function AdminLayout() {
 
       <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto">
         {navItems.map(item => {
-          const active = location.pathname === item.to || (item.to !== '/admin' && location.pathname.startsWith(item.to));
+          const active = isNavItemActive(item.to);
           return (
             <Link
               key={item.to}
@@ -85,8 +89,8 @@ export default function AdminLayout() {
   );
 
   return (
-    <div className="flex h-screen overflow-hidden bg-background">
-      <aside className="hidden w-[252px] shrink-0 border-r border-white/10 md:flex md:flex-col">
+    <div className="h-screen flex overflow-hidden bg-background">
+      <aside className="hidden md:flex flex-col flex-shrink-0">
         <Sidebar />
       </aside>
 
@@ -100,15 +104,14 @@ export default function AdminLayout() {
       )}
 
       <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="z-20 flex h-[68px] shrink-0 items-center gap-3 border-b border-border bg-card/95 px-4 backdrop-blur sm:px-6">
-          <button aria-label={t('Open navigation')} className="rounded-lg p-2 text-muted-foreground transition hover:bg-secondary md:hidden" onClick={() => setSidebarOpen(true)}>
+        <header className="h-16 bg-card border-b border-border flex items-center gap-3 px-4 sm:px-6 flex-shrink-0">
+          <button className="md:hidden p-2 text-muted-foreground hover:bg-secondary rounded-lg" onClick={() => setSidebarOpen(true)}>
             <Menu className="w-5 h-5" />
           </button>
           <div className="flex-1">
-            <h1 className="font-semibold text-sm font-display text-foreground hidden sm:block">
-              {navItems.find(i => i.to === location.pathname || (i.to !== '/admin' && location.pathname.startsWith(i.to)))?.label || 'Admin Dashboard'}
+            <h1 className="font-semibold text-sm font-display text-secondary-foreground hidden sm:block">
+              {navItems.find(i => isNavItemActive(i.to))?.label || 'Admin Dashboard'}
             </h1>
-            <p className="hidden text-[10px] text-muted-foreground sm:block">{t('NovaMarket operations')}</p>
           </div>
           <div className="flex items-center gap-1">
             <div className="relative hidden sm:block">
@@ -122,12 +125,13 @@ export default function AdminLayout() {
                 >
                   <option value="en">English</option>
                   <option value="fr">Français</option>
+                  <option value="mg">Malagasy</option>
                 </select>
 
                 <ChevronDown className="absolute right-2.5 w-3.5 h-3.5 pointer-events-none text-muted-foreground" />
               </div>
             </div>
-            <button aria-label={t(resolvedTheme === 'dark' ? 'Switch to light theme' : 'Switch to dark theme')} onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-secondary">
+            <button onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')} className="p-2 text-muted-foreground hover:bg-secondary rounded-lg transition-colors">
               {resolvedTheme === 'dark' ? <Sun className="w-4.5 h-4.5" /> : <Moon className="w-4.5 h-4.5" />}
             </button>
             <button className="relative p-2 text-muted-foreground hover:bg-secondary rounded-lg transition-colors">
@@ -136,12 +140,12 @@ export default function AdminLayout() {
             </button>
             <div className="flex items-center gap-2 pl-2 ml-1 border-l border-border">
               <div className="w-7 h-7 rounded-full bg-[#0077B6] flex items-center justify-center text-white text-sm font-bold">A</div>
-              <span className="hidden sm:block text-sm font-medium text-foreground">Admin</span>
+              <span className="hidden sm:block text-sm font-medium text-secondary-foreground">Admin</span>
             </div>
           </div>
         </header>
 
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 xl:p-7">
+        <main className="flex-1 overflow-y-auto p-4 sm:p-6">
           <Outlet />
         </main>
       </div>

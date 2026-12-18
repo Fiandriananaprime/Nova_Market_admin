@@ -1,29 +1,40 @@
 import { baseApi, api } from "./axios";
-import type { AuthUser, LoginRequest, RegisterRequest, RegisterSellerRequest, RegisterSellerResponse } from "../type/auth";
-export const register = async (payload: RegisterRequest): Promise<AuthUser> => {
-  const response = await baseApi.post<AuthUser>("/auth/register", payload);
+import { LoginRequest, AuthResponse } from "../type/auth";
+
+export const login = async (
+  credentials: LoginRequest
+): Promise<AuthResponse> => {
+  const response = await baseApi.post<AuthResponse>(
+    "/auth/login",
+    credentials
+  );
+
   return response.data;
-};
-export const verifyEmail = async (code: string): Promise<void> => {
-  await baseApi.post("/auth/email/verify", { code });
 };
 
-export const registerSeller = async (payload: RegisterSellerRequest): Promise<RegisterSellerResponse> => {
-  const response = await api.post<RegisterSellerResponse>("/auth/register/seller", payload);
-  return response.data;
-};
-export const login = async (credentials: LoginRequest): Promise<AuthUser> => {
-  const response = await baseApi.post<AuthUser>("/auth/login", credentials);
-  return response.data;
-};
 export const logout = async (): Promise<void> => {
-  try { await api.post("/auth/logout"); }
-  finally {
+  const refreshToken = localStorage.getItem("refreshToken");
+
+  try {
+    if (refreshToken) {
+      await api.post("/auth/logout", { refreshToken });
+    }
+  } catch (error) {
+    console.warn(
+      "Logout request failed, clearing local session anyway.",
+      error
+    );
+  } finally {
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
     localStorage.removeItem("user");
+
     window.dispatchEvent(new CustomEvent("auth:logout"));
   }
 };
-export const getMe = async (): Promise<AuthUser> => {
-  const response = await api.get<AuthUser>("/auth/me");
+
+export const getMe = async (): Promise<AuthResponse["user"]> => {
+  const response = await api.get("/auth/me");
+
   return response.data;
 };

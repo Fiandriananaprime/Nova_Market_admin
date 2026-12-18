@@ -14,7 +14,8 @@ import {
   XCircle,
 } from 'lucide-react';
 import { useState } from 'react';
-import {  Product } from '@/type/catalog/product';
+import { Product, type ProductImage } from '@/type/catalog/product';
+import { StorageImage } from '@/components/ui/StorageImage';
 import { Review, Store } from '@/type/catalog/store';
 import { StatusBadge } from '../../components/ui';
 import { formatPrice } from '@/hook/format';
@@ -28,6 +29,7 @@ interface ProductDetailsProps {
   onEdit?: () => void;
   onApprove?: () => void;
   onReject?: () => void;
+  onDisable?: () => void;
   onPrevious?: () => void;
   onNext?: () => void;
   canGoPrevious?: boolean;
@@ -42,15 +44,19 @@ export default function ProductDetails({
   onEdit,
   onApprove,
   onReject,
+  onDisable,
   onPrevious,
   onNext,
   canGoPrevious = false,
   canGoNext = false,
 }: ProductDetailsProps) {
   const { t } = useTranslation();
-  const images =
-    product.images?.map((image) => image.url) ?? [];
-  const displayStatus = product.moderationStatus ?? product.status;
+  const images: ProductImage[] =
+    product.images?.length > 0
+      ? product.images
+      : product.image
+        ? [{ path: product.image, isDefault: true }]
+        : [];
 
   const [selectedImage, setSelectedImage] = useState(0);
 
@@ -145,8 +151,8 @@ export default function ProductDetails({
             <div className="relative aspect-square overflow-hidden rounded-xl border border-border bg-muted">
               {images.length > 0 ? (
                 <>
-                  <img
-                    src={images[selectedImage]}
+                  <StorageImage
+                    src={images[selectedImage]?.path}
                     alt={product.name}
                     className="h-full w-full object-contain"
                   />
@@ -181,7 +187,7 @@ export default function ProductDetails({
               <div className="mt-3 flex gap-2 overflow-x-auto">
                 {images.map((image, index) => (
                   <button
-                    key={image + index}
+                    key={`${image.path}-${index}`}
                     onClick={() => setSelectedImage(index)}
                     className={`h-18 w-18 shrink-0 overflow-hidden rounded-lg border-2 bg-muted ${
                       selectedImage === index
@@ -189,8 +195,8 @@ export default function ProductDetails({
                         : 'border-border'
                     }`}
                   >
-                    <img
-                      src={image}
+                    <StorageImage
+                      src={image.path}
                       alt={`${product.name} ${index + 1}`}
                       className="h-full w-full object-cover"
                     />
@@ -203,7 +209,7 @@ export default function ProductDetails({
           {/* Product information */}
           <div className="flex flex-col">
             <div className="mb-4 flex flex-wrap items-center gap-2">
-              {displayStatus && <StatusBadge status={displayStatus} />}
+              <StatusBadge status={product.status} />
 
               {product.brand && (
                 <span className="rounded-full bg-muted px-3 py-1 text-xs font-medium">
@@ -222,6 +228,12 @@ export default function ProductDetails({
               {product.name}
             </h2>
 
+            {product.nameF && product.nameF !== product.name && (
+              <p className="mt-1 text-sm text-muted-foreground">
+                {product.nameF}
+              </p>
+            )}
+
             {/* Rating */}
             <div className="mt-4 flex items-center gap-3">
               <div className="flex items-center gap-1">
@@ -231,12 +243,12 @@ export default function ProductDetails({
                 />
 
                 <span className="font-semibold">
-                  {product.rating?.toFixed(1) ?? '—'}
+                  {product.rating.toFixed(1)}
                 </span>
               </div>
 
               <span className="text-sm text-muted-foreground">
-                {product.reviewsCount ?? 0} {t("reviews")}
+                {product.reviewsCount} {t("reviews")}
               </span>
             </div>
 
@@ -246,6 +258,18 @@ export default function ProductDetails({
                 {formatPrice(product.price)}
               </span>
 
+              {product.originalPrice &&
+                product.originalPrice > product.price && (
+                  <>
+                    <span className="pb-1 text-lg text-muted-foreground line-through">
+                      {formatPrice(product.originalPrice)}
+                    </span>
+
+                    <span className="mb-1 rounded-md bg-green-100 px-2 py-1 text-xs font-semibold text-green-700">
+                      -{product.discount}%
+                    </span>
+                  </>
+                )}
             </div>
 
             {/* Basic info */}
@@ -258,18 +282,28 @@ export default function ProductDetails({
               />
 
               <InfoItem
+                label={t("Weight")}
+                value={`${product.weightGrams} g`}
+              />
+
+              <InfoItem
+                label={t("Dimensions")}
+                value={product.dimensions || 'N/A'}
+              />
+
+              <InfoItem
                 label={t("Category")}
-                value={product.categoryName ?? 'N/A'}
+                value={product.categoryName}
               />
 
               <InfoItem
                 label={t("Created")}
-                value={product.createdAt ? formatDate(product.createdAt) : 'N/A'}
+                value={formatDate(product.createdAt)}
               />
             </div>
 
             {/* Tags */}
-            {(product.tags ?? []).length > 0 && (
+            {product.tags?.length > 0 && (
               <div className="mt-5">
                 <div className="mb-2 flex items-center gap-2 text-sm font-semibold">
                   <Tag size={15} />
@@ -277,7 +311,7 @@ export default function ProductDetails({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  {(product.tags ?? []).map((tag) => (
+                  {product.tags.map((tag) => (
                     <span
                       key={tag}
                       className="rounded-md bg-muted px-2.5 py-1 text-xs text-muted-foreground"
@@ -290,7 +324,7 @@ export default function ProductDetails({
             )}
 
             {/* Moderation */}
-            {product.moderationStatus === 'pending' && (
+            {(product.status === 'pending' || product.status ==='active') && (
               <div className="mt-7 flex flex-wrap gap-3">
                 {onApprove && (
                   <button
@@ -312,6 +346,14 @@ export default function ProductDetails({
                   </button>
                 )}
 
+                {onDisable && (
+                  <button
+                    onClick={onDisable}
+                    className="flex items-center gap-2 rounded-lg border border-border px-4 py-2.5 text-sm font-medium transition hover:bg-muted"
+                  >
+                    {t("Disable")}
+                  </button>
+                )}
               </div>
             )}
           </div>
@@ -335,7 +377,7 @@ export default function ProductDetails({
 
           {Object.keys(product.specs ?? {}).length > 0 ? (
             <div className="mt-4 overflow-hidden rounded-lg border border-border">
-              {Object.entries(product.specs ?? {}).map(
+              {Object.entries(product.specs).map(
                 ([key, value], index) => (
                   <div
                     key={key}
@@ -359,12 +401,12 @@ export default function ProductDetails({
       </div>
 
       {/* Variants */}
-      {(product.variants ?? []).length > 0 && (
+      {product.variants?.length > 0 && (
         <section className="mt-6 rounded-xl border border-border bg-card p-6">
           <SectionTitle title={t("Variants")} />
 
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {(product.variants ?? []).map((variant) => (
+            {product.variants.map((variant) => (
               <div
                 key={variant.name}
                 className="rounded-lg border border-border p-4"
@@ -396,9 +438,9 @@ export default function ProductDetails({
         <div className="mt-5 flex flex-col gap-6 md:flex-row md:items-center">
           <div className="flex items-center gap-4">
             <div className="h-16 w-16 overflow-hidden rounded-full border border-border bg-muted">
-              {seller?.logoUrl ? (
+              {seller?.logo ? (
                 <img
-                  src={seller.logoUrl}
+                  src={seller.logo}
                   alt={seller.name}
                   className="h-full w-full object-cover"
                 />
@@ -412,7 +454,7 @@ export default function ProductDetails({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-semibold">
-                  {seller?.name ?? product.storeName ?? t('Unknown seller')}
+                  {seller?.name ?? product.sellerName}
                 </h3>
 
                 {seller?.verified && (
@@ -448,7 +490,7 @@ export default function ProductDetails({
 
               <InfoItem
                 label={t("Joined")}
-                value={seller.joinedYear}
+                value={seller.joinedYear.toString()}
               />
             </div>
           )}
@@ -473,7 +515,7 @@ export default function ProductDetails({
             />
 
             <span className="font-semibold">
-              {product.rating?.toFixed(1) ?? 'N/A'}
+              {product.rating.toFixed(1)}
             </span>
 
             <span className="text-sm text-muted-foreground">
@@ -560,7 +602,7 @@ export default function ProductDetails({
           <MetadataItem
             icon={<UserRound size={17} />}
             label={t("Seller ID")}
-            value={product.storeId}
+            value={product.sellerId}
           />
 
           <MetadataItem
@@ -572,7 +614,7 @@ export default function ProductDetails({
           <MetadataItem
             icon={<Calendar size={17} />}
             label={t("Created")}
-            value={product.createdAt ? formatDate(product.createdAt) : 'N/A'}
+            value={formatDate(product.createdAt)}
           />
         </div>
       </section>
@@ -633,3 +675,4 @@ const EmptyState = ({ text }: { text: string }) => {
     </div>
   );
 };
+
