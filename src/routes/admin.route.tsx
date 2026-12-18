@@ -1,4 +1,5 @@
 import { lazy, Suspense } from "react";
+import { Loader2 } from "lucide-react";
 
 import AdminLayout from "../layouts/AdminLayout";
 
@@ -70,10 +71,13 @@ function LazyPage({
   return (
     <Suspense
       fallback={
-        <div className="flex min-h-[400px] items-center justify-center">
-          <div className="text-sm text-muted-foreground">
-            Loading...
-          </div>
+        <div
+          role="status"
+          aria-live="polite"
+          className="flex min-h-[400px] flex-col items-center justify-center gap-3 text-muted-foreground"
+        >
+          <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+          <span className="text-sm">Loading...</span>
         </div>
       }
     >

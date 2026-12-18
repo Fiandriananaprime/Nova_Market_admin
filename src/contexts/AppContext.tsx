@@ -3,18 +3,25 @@ import {
   useContext,
   useState,
   useEffect,
+  useCallback,
 } from "react";
+import { getMe } from "@/api/auth.api";
+import { clearAuthSession } from "@/api/axios";
 
 export type UserRole = "admin" | null;
+export type AuthStatus = "checking" | "authenticated" | "unauthenticated";
 
 interface AppContextType {
   userRole: UserRole;
+  status: AuthStatus;
   setUserRole: (role: UserRole) => void;
 }
 
-const AppContext = createContext<AppContextType>(
-  {} as AppContextType
-);
+const AppContext = createContext<AppContextType>({
+  userRole: null,
+  status: "unauthenticated",
+  setUserRole: () => {},
+});
 
 const getStoredUserRole = (): UserRole => {
   try {
@@ -42,46 +49,63 @@ export function AppProvider({
   const [userRole, setUserRoleState] = useState<UserRole>(
     () => getStoredUserRole()
   );
+  const [status, setStatus] = useState<AuthStatus>(() =>
+    getStoredUserRole() ? "checking" : "unauthenticated"
+  );
 
-  /**
-   * Update admin role.
-   */
-  const setUserRole = (role: UserRole) => {
+  const setUserRole = useCallback((role: UserRole) => {
     setUserRoleState(role);
-  };
+    setStatus(role === "admin" ? "authenticated" : "unauthenticated");
+  }, []);
 
   /**
-   * Listen to authentication events.
+   * Verify the stored session against the API.
+   * A role written in localStorage alone is never trusted.
    */
+  useEffect(() => {
+    let active = true;
+    const hasToken = Boolean(localStorage.getItem("accessToken") || localStorage.getItem("refreshToken"));
+
+    if (!hasToken) {
+      setUserRoleState(null);
+      setStatus("unauthenticated");
+      return;
+    }
+
+    setStatus("checking");
+    getMe()
+      .then((user) => {
+        if (!active) return;
+        if (user.role === "admin") {
+          setUserRoleState("admin");
+          setStatus("authenticated");
+        } else {
+          clearAuthSession();
+          setUserRoleState(null);
+          setStatus("unauthenticated");
+        }
+      })
+      .catch(() => {
+        if (!active) return;
+        clearAuthSession();
+        setUserRoleState(null);
+        setStatus("unauthenticated");
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   useEffect(() => {
     const handleAuthLogout = () => {
       setUserRoleState(null);
+      setStatus("unauthenticated");
     };
 
-    const handleStoredSessionRestore = () => {
-      setUserRoleState(getStoredUserRole());
-    };
-
-    window.addEventListener(
-      "auth:logout",
-      handleAuthLogout
-    );
-
-    window.addEventListener(
-      "auth:session-restored",
-      handleStoredSessionRestore
-    );
-
+    window.addEventListener("auth:logout", handleAuthLogout);
     return () => {
-      window.removeEventListener(
-        "auth:logout",
-        handleAuthLogout
-      );
-
-      window.removeEventListener(
-        "auth:session-restored",
-        handleStoredSessionRestore
-      );
+      window.removeEventListener("auth:logout", handleAuthLogout);
     };
   }, []);
 
@@ -89,6 +113,7 @@ export function AppProvider({
     <AppContext.Provider
       value={{
         userRole,
+        status,
         setUserRole,
       }}
     >

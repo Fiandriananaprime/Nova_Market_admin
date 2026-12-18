@@ -1,14 +1,14 @@
+import { useTranslation } from 'react-i18next';
+
 interface PaginationProps {
   current: number;
   total: number;
   onChange: (page: number) => void;
 }
 
-export function Pagination({
-  current,
-  total,
-  onChange,
-}: PaginationProps) {
+export function Pagination({ current, total, onChange }: PaginationProps) {
+  const { t } = useTranslation();
+
   const getPages = () => {
     if (total <= 7) {
       return Array.from({ length: total }, (_, i) => i + 1);
@@ -35,24 +35,28 @@ export function Pagination({
     return pages;
   };
 
+  if (total <= 1) return null;
   const pages = getPages();
 
   return (
-    <div className="flex items-center gap-1">
+    <nav
+      aria-label={t('Pagination')}
+      className="flex flex-wrap items-center gap-1"
+    >
       <button
         type="button"
-        onClick={() => onChange(current - 1)}
+        onClick={() => onChange(Math.max(1, current - 1))}
         disabled={current <= 1}
-        className="px-3 py-1.5 text-sm rounded-lg border border-border disabled:opacity-40 hover:bg-secondary transition-colors"
+        className="rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-secondary disabled:opacity-40"
       >
-        Prev
+        {t('Previous')}
       </button>
 
       {pages.map((page, index) =>
         page === 'ellipsis' ? (
           <span
             key={`ellipsis-${index}`}
-            className="w-8 h-8 flex items-center justify-center text-sm text-muted-foreground"
+            className="flex h-8 w-8 items-center justify-center text-sm text-muted-foreground"
           >
             ...
           </span>
@@ -61,9 +65,10 @@ export function Pagination({
             key={page}
             type="button"
             onClick={() => onChange(page)}
-            className={`w-8 h-8 text-sm rounded-lg border transition-colors ${
+            aria-current={page === current ? 'page' : undefined}
+            className={`h-8 w-8 rounded-lg border text-sm transition-colors ${
               page === current
-                ? 'bg-primary text-white border-primary'
+                ? 'border-primary bg-primary text-white'
                 : 'border-border hover:bg-secondary'
             }`}
           >
@@ -74,12 +79,12 @@ export function Pagination({
 
       <button
         type="button"
-        onClick={() => onChange(current + 1)}
+        onClick={() => onChange(Math.min(total, current + 1))}
         disabled={current >= total}
-        className="px-3 py-1.5 text-sm rounded-lg border border-border disabled:opacity-40 hover:bg-secondary transition-colors"
+        className="rounded-lg border border-border px-3 py-1.5 text-sm transition-colors hover:bg-secondary disabled:opacity-40"
       >
-        Next
+        {t('Next')}
       </button>
-    </div>
+    </nav>
   );
 }
