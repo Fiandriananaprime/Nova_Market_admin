@@ -19,3 +19,4 @@ export { Pagination } from './Pagination';
 export {PaymentBadge} from '../badge/PaymentBadge';
 export {ReviewCard} from './ReviewCard';
 export {CopyableText} from './CopyAbleText';
+export { ComingSoon } from './ComingSoon';

@@ -4,7 +4,7 @@ import { Link } from 'react-router';
 import { useState, useEffect } from 'react';
 import { DollarSign, ShoppingCart, Users, Store, Package, AlertCircle } from 'lucide-react';
 
-import { StatCard, StatusBadge, Badge, BarStat, LineStat } from '../../components/ui';
+import { StatCard, StatusBadge, Badge, BarStat, LineStat, ComingSoon } from '../../components/ui';
 import  TableCard, { Column }  from '@/components/Stats/TableCard';
 import { AdminMetrics, AdminRevenue} from '@/type/admin/dashboard';
 import { OrderResponse } from '@/type/order/order';
@@ -175,9 +175,10 @@ export default function AdminDashboard() {
 
   if (unavailable) {
     return (
-      <div role="status" className="rounded-xl border border-border bg-card p-6 text-sm text-secondary-foreground">
-        Cette section n’est pas disponible : l’API du tableau de bord n’est pas encore implémentée (HTTP 501).
-      </div>
+      <ComingSoon
+        title={t('Coming soon')}
+        description={t('The dashboard API is not available yet.')}
+      />
     );
   }
 

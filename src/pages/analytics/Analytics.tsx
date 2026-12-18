@@ -20,7 +20,7 @@ import {
   TrendingUp,
   Users,
 } from "lucide-react";
-import { StatCard, BarStat } from "@/components/ui";
+import { StatCard, BarStat, ComingSoon } from "@/components/ui";
 import { formatMillionAr, formatPrice } from "@/hook/format";
 import { useTranslation } from "react-i18next";
 import { useToast } from "@/contexts/ToastContext";
@@ -131,9 +131,10 @@ export default function Analytics() {
 
   if (unavailable) {
     return (
-      <div role="status" className="rounded-xl border border-border bg-card p-6 text-sm text-secondary-foreground">
-        {t("Cette section n’est pas encore disponible.")}
-      </div>
+      <ComingSoon
+        title={t("Coming soon")}
+        description={t("Analytics are not available yet.")}
+      />
     );
   }
 

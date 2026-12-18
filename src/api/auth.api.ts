@@ -1,15 +1,20 @@
-import { baseApi, api } from "./axios";
+import { baseApi, api, clearAuthSession, clearCsrfToken } from "./axios";
 import { LoginRequest, AuthResponse } from "../type/auth";
 
 export const login = async (
   credentials: LoginRequest
 ): Promise<AuthResponse> => {
+  clearCsrfToken();
   const response = await baseApi.post<AuthResponse>(
     "/auth/login",
     credentials
   );
 
   return response.data;
+};
+
+export const forgotPassword = async (identifier: string): Promise<void> => {
+  await baseApi.post("/auth/forgot-password", { identifier });
 };
 
 export const logout = async (): Promise<void> => {
@@ -25,11 +30,7 @@ export const logout = async (): Promise<void> => {
       error
     );
   } finally {
-    localStorage.removeItem("accessToken");
-    localStorage.removeItem("refreshToken");
-    localStorage.removeItem("user");
-
-    window.dispatchEvent(new CustomEvent("auth:logout"));
+    clearAuthSession();
   }
 };
 
