@@ -530,3 +530,9 @@ https://github.com/Fiandriananaprime/Nova_Backend
 ## License
 
 See the [`LICENSE`](./LICENSE) file for the project's license.
+
+## Shared contracts
+
+- `@Fiandriananaprime/nova_api_type` is pinned to exact version `2.0.1` for shared API types.
+- HTTP `501` responses with code `NOT_IMPLEMENTED` are displayed as unavailable features.
+- Install with `npm ci` (read access to GitHub Packages required). Verify with `npm run build`. CI runs on pull requests.
