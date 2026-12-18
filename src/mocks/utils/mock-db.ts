@@ -20,8 +20,8 @@ db.users.push(admin);
 const cats = ['Crafts', 'Food', 'Textiles', 'Jewelry', 'Woodwork', 'Baskets', 'Spices', 'Art', 'Music', 'Clothing'];
 cats.forEach((name, idx) => db.categories.push({ id: `cat-${idx + 1}`, name, count: 10 }));
 
-const firstNames = ['Andry','Nomena','Tiana','Lova','Hery','Miora','Fara','Ravo','Lalaina','Voahirana'];
-const lastNames = ['Rakoto','Rabe','Rasoa','Ranaivo','Ravelo'];
+const firstNames = ['Andry','Nomena','Tiana','Lova','Hery','Miora','Fara','Ravo','Lalaina','Voahirana','Hasina','Mamy','Zo','Toky','Sitraka','Fenitra','Nirina','Onja','Soa','Vola'];
+const lastNames = ['Rakoto','Rabe','Rasoa','Ranaivo','Ravelo','Razafy','Andria','Rajao','Rakotoarisoa','Randria'];
 const storeSuffixes = ['Artisanat','Boutique','Atelier','Fivarotana','Crafts'];
 const storeName = (i: number) => `${firstNames[(i - 1) % firstNames.length]} ${storeSuffixes[Math.floor((i - 1) / firstNames.length) % storeSuffixes.length]}`;
 
@@ -38,7 +38,7 @@ const productNamesByCategory: Record<string, string[]> = {
   Clothing: ['Embroidered Shirt','Cotton Wrap Skirt','Linen Tunic','Silk Blouse','Traditional Lamba Men','Crochet Top','Woven Belt','Embroidered Dress','Cotton Shorts','Linen Jacket','Printed Sarong','Knit Cardigan'],
 };
 
-for (let i = 1; i <= 50; i++) {
+for (let i = 1; i <= 100; i++) {
   const bfn = firstNames[(i - 1) % firstNames.length];
   const bln = lastNames[Math.floor((i - 1) / firstNames.length) % lastNames.length];
   db.users.push({ id: `buyer-${i}`, firstName: bfn, lastName: bln, email: `buyer${i}@example.test`, phone: `+26134000${String(i).padStart(4, '0')}`, role: 'buyer', status: 'active', avatarUrl: AVATAR(`${bfn} ${bln}`), emailVerified: true, phoneVerified: true, createdAt: now(), updatedAt: now(), lastLoginAt: now(), password: 'password' });
@@ -47,7 +47,7 @@ for (let i = 1; i <= 50; i++) {
   db.users.push({ id: `seller-${i}`, firstName: sfn, lastName: sln, email: `seller${i}@example.test`, phone: `+2613411${String(i).padStart(5, '0')}`, role: 'seller', status: 'active', avatarUrl: AVATAR(`${sfn} ${sln}`), emailVerified: true, phoneVerified: true, createdAt: now(), updatedAt: now(), lastLoginAt: now(), password: 'password' });
 }
 
-for (let i = 1; i <= 50; i++) {
+for (let i = 1; i <= 100; i++) {
   const catIdx = (i - 1) % cats.length;
   const catName = cats[catIdx];
   const prodCount = 5 + (i % 10);
@@ -56,7 +56,7 @@ for (let i = 1; i <= 50; i++) {
     id: `store-${i}`, name: storeName(i), slug: `store-${i}`,
     logoUrl: IMG(`store-logo-${i}`, 200, 200), coverUrl: IMG(`store-cover-${i}`, 800, 300),
     verified: i % 3 === 0, rating: 3.5 + (i % 15) / 10, reviewsCount: 10 + i * 3,
-    productsCount: prodCount, location: i % 2 === 0 ? 'Antananarivo' : 'Toamasina',
+    productsCount: prodCount, location: ['Antananarivo','Toamasina','Fianarantsoa','Mahajanga','Antsiranana','Toliara','Antsirabe','Morondava','Sambava','Manakara'][i % 10],
     joinedYear: '2024', followersCount: i * 5, description: `Handmade goods from ${storeName(i)}.`,
     isOpen: true, sellerId: `seller-${i}`,
     specialtyCategory: catName,
@@ -70,7 +70,7 @@ for (let i = 1; i <= 50; i++) {
       id: `product-${productId}`, name: productName, brand: 'Nova', price: 1000 + (p % 20) * 500,
       rating: 3.5 + (p % 10) / 10, reviewsCount: 1 + (p % 30),
       storeId: `store-${i}`, storeName: storeName(i), categoryId: `cat-${catIdx + 1}`, categoryName: catName,
-      images: [{ path: IMG(`product-${productId}`, 400, 300), isDefault: true }, { path: IMG(`product-${productId}-2`, 400, 300), isDefault: false }],
+      images: [{ path: IMG(`product-${catName.toLowerCase()}-${productId}`, 400, 300), isDefault: true }, { path: IMG(`product-${catName.toLowerCase()}-${productId}-2`, 400, 300), isDefault: false }, { path: IMG(`product-${catName.toLowerCase()}-${productId}-3`, 400, 300), isDefault: false }],
       stock: 5 + (p % 50), tags: [catName.toLowerCase(), 'mock'],
       description: `Handcrafted ${productName} from ${storeName(i)}.`, specs: { Weight: `${100 + p}g` }, variants: [],
       status: 'active',
@@ -88,7 +88,7 @@ db.categories.forEach((c: any) => {
   c.count = db.products.filter((p: any) => p.categoryId === c.id).length;
 });
 
-for (let i = 1; i <= 50; i++) {
+for (let i = 1; i <= 100; i++) {
   const prod = db.products[(i - 1) % db.products.length];
   db.orders.push({
     id: `order-${i}`, status: ['pending', 'confirmed', 'shipped', 'delivered'][i % 4],
@@ -101,4 +101,4 @@ for (let i = 1; i <= 50; i++) {
 }
 
 db.promotions.push({ id: 'promo-1', title: 'Spring Sale', status: 'active', createdAt: now() });
-for (let i = 2; i <= 5; i++) db.promotions.push({ id: `promo-${i}`, title: `Promo ${i}`, status: 'active', createdAt: now() });
+for (let i = 2; i <= 10; i++) db.promotions.push({ id: `promo-${i}`, title: `Promo ${i}`, status: 'active', createdAt: now() });
