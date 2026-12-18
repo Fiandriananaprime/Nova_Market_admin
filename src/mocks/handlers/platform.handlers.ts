@@ -1,3 +1,4 @@
+import { API_ORIGIN } from '../utils/api';
 import { http, HttpResponse } from 'msw';
 
 const settings: any = {
@@ -7,8 +8,8 @@ const settings: any = {
 };
 
 export const platformHandlers = [
-  http.get('/admin/platform-settings', () => HttpResponse.json(settings)),
-  http.patch('/admin/platform-settings', async ({ request }) => {
+  http.get(`${API_ORIGIN}/admin/platform-settings`, () => HttpResponse.json(settings)),
+  http.patch(`${API_ORIGIN}/admin/platform-settings`, async ({ request }) => {
     const body = (await request.json()) as any;
     Object.assign(settings, body);
     return HttpResponse.json(settings);
